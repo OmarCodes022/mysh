@@ -1,0 +1,84 @@
+/*
+** EPITECH PROJECT, 2025
+** my_str_to_word_array_new.c
+** File description:
+** str to array with delim
+*/
+
+#include <stdlib.h>
+#include <mystring.h>
+#include <stdio.h>
+#include <stdbool.h>
+
+bool is_valid_string(char *str)
+{
+    str++;
+    while (*str) {
+        if (*str == '\"')
+            return true;
+        str++;
+    }
+    return false;
+}
+
+/*
+** Assumes the given string is not NULL,
+** starts with a double quote, is a valid string,
+** and is null terminated.
+*/
+static size_t substring_length(const char *str)
+{
+    size_t length;
+
+    for (length = 1; str[length] != '"'; length++);
+    return length + 1;
+}
+
+size_t word_length(char *str, char *delim)
+{
+    size_t word_length = 0;
+
+    if (*str == '\"' && is_valid_string(str))
+        return substring_length(str);
+    while (*str) {
+        if (*str == '\"' && is_valid_string(str))
+            return word_length;
+        if (my_strchr(delim, *str))
+            return word_length;
+        word_length++;
+        str++;
+    }
+    return word_length;
+}
+
+int count_words(char *str, char *delim)
+{
+    int count = 0;
+
+    while (*str) {
+        while (*str && my_strchr(delim, *str))
+            str++;
+        if (*str) {
+            count++;
+            str += word_length(str, delim);
+        }
+    }
+    return count;
+}
+
+char **my_str_to_word_array_new(char *str, char *delim)
+{
+    int word_index = 0;
+    char **res = malloc((count_words(str, delim) + 1) * sizeof(char *));
+
+    for (int word_lenth = 0; *str;) {
+        while (*str && my_strchr(delim, *str))
+            str++;
+        word_lenth = word_length(str, delim);
+        res[word_index] = my_strndup(str, word_lenth);
+        str += word_lenth;
+        word_index++;
+    }
+    res[word_index] = NULL;
+    return res;
+}

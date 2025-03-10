@@ -1,0 +1,52 @@
+##
+## EPITECH PROJECT, 2024
+## MakeFile
+## File description:
+## Makefile for minishell1
+##
+
+LIB_NAME = my
+LIB_FILE = lib$(LIB_NAME).a
+LIB_DIR = lib/$(LIB_NAME)
+bin_name = mysh
+SOURCES = src/main.c						\
+			src/my_exec.c					\
+			src/builtins/handle_builtins.c 	\
+			src/builtins/builtin_cd.c 		\
+			src/builtins/setenv.c 			\
+			src/builtins/unsetenv.c 		\
+			src/handle_executable.c 		\
+			src/handle_bin_commands.c 		\
+
+all: $(LIB_FILE)
+
+$(LIB_FILE):
+	@make -s -C $(LIB_DIR)
+	@gcc -o $(bin_name) $(SOURCES) -I./lib/my/include -L./lib/my -lmy -lm
+	@make -s -C $(LIB_DIR) clean
+
+style: fclean
+	@coding-style . 1>temp~
+	@cat temp~ | grep "coding style error" \
+		| cut -d")" -f1 | tr -d "\n" && echo ")"
+	@cat temp~ | grep "coding style error" | sed "s/r,/r@/g" \
+		| cut -d"," -f2 | sed "s/@/,/g" | cut -c 2-
+	@echo "-------------------------"
+	@cat coding-style-reports.log | grep -v "temp~"|| true
+	@rm -f temp~
+
+clean:
+	@make -s -C $(LIB_DIR) clean
+	@rm -f coding-style-reports.log
+
+fclean:	clean
+	@make -s -C $(LIB_DIR) fclean
+	@rm -f $(LIB_FILE)
+	@rm -f $(bin_name)
+
+debug: fclean
+	@make -s -C $(LIB_DIR)
+	@gcc -g -o $(bin_name) $(SOURCES) -I./lib/my/include -L./lib/my -lmy -lm
+	@make -s -C $(LIB_DIR) clean
+
+re:	fclean all
