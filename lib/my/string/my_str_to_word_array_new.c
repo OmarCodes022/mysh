@@ -10,7 +10,7 @@
 #include <stdio.h>
 #include <stdbool.h>
 
-bool is_valid_string(char *str)
+static bool is_valid_string(char *str)
 {
     str++;
     while (*str) {
@@ -66,6 +66,28 @@ int count_words(char *str, char *delim)
     return count;
 }
 
+char *edit_str(char *str)
+{
+    int len = my_strlen(str);
+    char *new_str = malloc((len - 1) * sizeof(char));
+    int i;
+
+    for (i = 0; i < len - 2; i++)
+        new_str[i] = str[i + 1];
+    new_str[i] = '\0';
+    free(str);
+    return new_str;
+}
+
+char **extract_quoted_text(char **res)
+{
+    for (int i = 0; res[i]; i++) {
+        if (res[i][0] == '\"' && is_valid_string(res[i])) {
+            res[i] = edit_str(res[i]);
+        }
+    }
+}
+
 char **my_str_to_word_array_new(char *str, char *delim)
 {
     int word_index = 0;
@@ -80,5 +102,6 @@ char **my_str_to_word_array_new(char *str, char *delim)
         word_index++;
     }
     res[word_index] = NULL;
+    extract_quoted_text(res);
     return res;
 }

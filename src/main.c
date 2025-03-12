@@ -51,7 +51,7 @@ int handle_user_input(int ac, char **av, env_variables_t env_variab)
     status = getline(&buff, &len, stdin);
     for (int i = 0; status >= 0; i++) {
         buff[(status) - 1] = '\0';
-        exec_status = my_exec(&buff, env_variab);
+        exec_status = handle_input(&buff, env_variab);
         show_path();
         status = getline(&buff, &len, stdin);
     }
@@ -65,11 +65,12 @@ int handle_std_input(int ac, char **av, env_variables_t env_variab)
     size_t len;
     int status;
     int exec_status;
+    int *fds;
 
     status = getline(&buff, &len, stdin);
     for (int i = 0; status >= 0; i++) {
         buff[(status) - 1] = '\0';
-        exec_status = my_exec(&buff, env_variab);
+        exec_status = my_exec(&buff, env_variab, fds);
         status = getline(&buff, &len, stdin);
     }
     return exec_status;
@@ -95,3 +96,11 @@ int main(int ac, char **av, char **env)
         return handle_std_input(ac, av, env_variab);
     return handle_user_input(ac, av, env_variab);
 }
+
+//int main() {
+//    char *str = my_strdup("\"lol -l\" lol2 \" lol3\" end");
+//    char **array = my_str_to_word_array_new(str, " \t");
+//    display_list(array);
+//    free(str);
+//    free_array(array);
+//}

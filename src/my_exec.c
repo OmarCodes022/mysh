@@ -19,7 +19,7 @@
 #include <myint.h>
 #include <string.h>
 
-static int handle_segv(int status)
+int handle_segv(int status)
 {
     if (WIFSIGNALED(status)) {
         if (WTERMSIG(status) != SIGSEGV)
@@ -39,22 +39,24 @@ void handle_command(char **arg, env_variables_t env_variab)
     handle_bin_commands(arg, *env_variab.env);
 }
 
-int my_exec(char **args, env_variables_t env_variab)
+int my_exec(char **arg, env_variables_t env_variab, int *fds)
 {
     static int status;
     pid_t child;
-    char **arg = my_str_to_word_array(*args);
+    int tmp = dup(STDIN_FILENO);
 
-    free(*args);
-    *args = NULL;
     if (arg == NULL || handle_builtins(arg, env_variab, &status))
         return status;
     child = fork();
     if (child == 0) {
+        dup2(fds[0], STDIN_FILENO);
         handle_command(arg, env_variab);
     } else {
         free_array(arg);
         waitpid(child, &status, 0);
+        close(fds[0]);
+        dup2(tmp, STDIN_FILENO);
+        close(tmp);
         if (!handle_segv(status))
             status = WEXITSTATUS(status);
         return status;
