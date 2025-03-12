@@ -70,7 +70,7 @@ int handle_std_input(int ac, char **av, env_variables_t env_variab)
     status = getline(&buff, &len, stdin);
     for (int i = 0; status >= 0; i++) {
         buff[(status) - 1] = '\0';
-        exec_status = my_exec(&buff, env_variab, fds);
+        exec_status = handle_input(&buff, env_variab);
         status = getline(&buff, &len, stdin);
     }
     return exec_status;
