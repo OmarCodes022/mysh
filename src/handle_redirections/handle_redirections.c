@@ -83,5 +83,11 @@ int handle_redirections(int special_arg_index, char ***args,
         (*args) = new_array;
         return 1;
     }
+    if ((*args)[special_arg_index][0] == ';') {
+        divide_array(special_arg_index, args, &new_array);
+        my_exec(*args, env_variab, fds);
+        (*args) = new_array;
+        return 1;
+    }
     return 0;
 }
