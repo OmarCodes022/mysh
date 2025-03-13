@@ -19,22 +19,55 @@
 #include <myint.h>
 #include <string.h>
 
-int analyse_input(char ***args_array, env_variables_t env_variables, int *fds)
+void free_struct(commands_t *commands)
 {
-    for (int i = 0; (*args_array)[i]; i++) {
-        if (handle_redirections(i, args_array, env_variables, fds))
-            break;
+    commands_t *tmp;
+
+    while (commands) {
+        tmp = commands;
+        commands = commands->next;
+        free(tmp);
     }
 }
 
+static void display_cmd_list(commands_t *head)
+{
+    commands_t *current = head;
+    int index = 1;
+
+    while (current) {
+        my_printf("Command %d: ", index++);
+        for (int i = 0; current->array[i]; i++) {
+            my_printf("%s ", current->array[i]);
+        }
+        if (current->next) {
+            my_printf("has next\n");
+        }
+        if (current->prev) {
+            my_printf("has prev\n");
+        }
+        my_printf("\n");
+        current = current->next;
+    }
+}
+
+//display_list(args_array);
+//display_cmd_list(commands);
 int handle_input(char **args, env_variables_t env_variab)
 {
     char **args_array = my_str_to_word_array_new(*args, " \t");
-    int fds[2] = {STDIN_FILENO, STDOUT_FILENO};
+    int status;
+    commands_t *commands;
+    commands_t *head;
 
     free(*args);
     *args = NULL;
-    if (analyse_input(&args_array, env_variab, fds))
-        ;
-    return my_exec(args_array, env_variab, fds);
+    commands = parse_commands(args_array);
+    head = commands;
+    while (head) {
+        status = my_exec(head, env_variab);
+        head = head->next;
+    }
+    free_struct(commands);
+    return status;
 }

@@ -33,32 +33,26 @@ int handle_segv(int status)
     }
 }
 
-//handle_executable(arg, *env_variab.env);
-void handle_command(char **arg, env_variables_t env_variab)
-{
-    handle_bin_commands(arg, *env_variab.env);
-}
-
-int my_exec(char **arg, env_variables_t env_variab, int *fds)
+int my_exec(commands_t *commands, env_variables_t env_variab)
 {
     static int status;
     pid_t child;
-    int tmp = dup(STDIN_FILENO);
+    int tmp_in;
+    int tmp_out;
 
-    if (arg == NULL || handle_builtins(arg, env_variab, &status))
+    backup_fds(&tmp_in, &tmp_out, commands);
+    setup_pipes(commands);
+    if (handle_builtins(commands->array, env_variab, &status))
         return status;
     child = fork();
     if (child == 0) {
-        dup2(fds[0], STDIN_FILENO);
-        handle_command(arg, env_variab);
+        redirect_streams(commands);
+        handle_command(commands->array, env_variab);
     } else {
-        free_array(arg);
+        free_array(commands->array);
         waitpid(child, &status, 0);
-        close(fds[0]);
-        dup2(tmp, STDIN_FILENO);
-        close(tmp);
-        if (!handle_segv(status))
-            status = WEXITSTATUS(status);
+        restore_fds(tmp_in, tmp_out, commands);
+        status = !handle_segv(status) ? WEXITSTATUS(status) : status;
         return status;
     }
 }

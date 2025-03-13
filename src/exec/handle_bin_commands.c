@@ -95,16 +95,16 @@ static char *build_bin_path(char *command, char **env)
     return res;
 }
 
-void handle_bin_commands(char **arg, char **env)
+void handle_command(char **arg, env_variables_t env_variabs)
 {
     char *program;
     struct stat buffer;
 
     if (my_strstr(arg[0], "/") == NULL)
-        program = build_bin_path(arg[0], env);
+        program = build_bin_path(arg[0], *env_variabs.env);
     else
         program = my_strdup(arg[0]);
-    execve(program, (arg), env);
+    execve(program, (arg), *env_variabs.env);
     if (stat(program, &buffer) == 0) {
         write_to_stderr(arg[0]);
     } else {
@@ -113,6 +113,6 @@ void handle_bin_commands(char **arg, char **env)
     }
     free(program);
     free_array(arg);
-    free_array(env);
+    free_array(*env_variabs.env);
     exit(1);
 }

@@ -34,7 +34,7 @@ static size_t substring_length(const char *str)
     return length + 1;
 }
 
-size_t word_length(char *str, char *delim)
+size_t word_lenth(char *str, char *delim)
 {
     size_t word_length = 0;
 
@@ -60,7 +60,7 @@ int count_words(char *str, char *delim)
             str++;
         if (*str) {
             count++;
-            str += word_length(str, delim);
+            str += word_lenth(str, delim);
         }
     }
     return count;
@@ -79,11 +79,11 @@ char *edit_str(char *str)
     return new_str;
 }
 
-char **extract_quoted_text(char **res)
+char **extract_quoted_text(char ***res)
 {
-    for (int i = 0; res[i]; i++) {
-        if (res[i][0] == '\"' && is_valid_string(res[i])) {
-            res[i] = edit_str(res[i]);
+    for (int i = 0; (*res)[i]; i++) {
+        if ((*res)[i][0] == '\"' && is_valid_string((*res)[i])) {
+            (*res)[i] = edit_str((*res)[i]);
         }
     }
 }
@@ -93,15 +93,15 @@ char **my_str_to_word_array_new(char *str, char *delim)
     int word_index = 0;
     char **res = malloc((count_words(str, delim) + 1) * sizeof(char *));
 
-    for (int word_lenth = 0; *str;) {
+    for (int word_length = 0; *str;) {
         while (*str && my_strchr(delim, *str))
             str++;
-        word_lenth = word_length(str, delim);
-        res[word_index] = my_strndup(str, word_lenth);
-        str += word_lenth;
+        word_length = word_lenth(str, delim);
+        res[word_index] = my_strndup(str, word_length);
+        str += word_length;
         word_index++;
     }
     res[word_index] = NULL;
-    extract_quoted_text(res);
+    extract_quoted_text(&res);
     return res;
 }

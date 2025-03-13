@@ -19,75 +19,42 @@
 #include <myint.h>
 #include <string.h>
 
-int exec_2(char **arg, env_variables_t env_variab, int *fds)
+void backup_fds(int *tmp_in, int *tmp_out, commands_t *commands)
 {
-    static int status;
-    pid_t child;
-    int tmp = dup(STDOUT_FILENO);
+    if (commands->prev)
+        *tmp_in = dup(STDIN_FILENO);
+    if (commands->next)
+        *tmp_out = dup(STDOUT_FILENO);
+}
 
-    child = fork();
-    if (child == 0) {
-        dup2(fds[1], STDOUT_FILENO);
-        handle_command(arg, env_variab);
-    } else {
-        free_array(arg);
-        waitpid(child, &status, 0);
-        close(fds[1]);
-        dup2(tmp, STDOUT_FILENO);
-        close(tmp);
-        if (!handle_segv(status))
-            status = WEXITSTATUS(status);
-        return status;
+void setup_pipes(commands_t *commands)
+{
+    if (commands->next)
+        pipe(commands->fds);
+}
+
+void redirect_streams(commands_t *commands)
+{
+    if (commands->prev) {
+        dup2(commands->prev->fds[0], STDIN_FILENO);
+        close(commands->prev->fds[0]);
+    }
+    if (commands->next) {
+        dup2(commands->fds[1], STDOUT_FILENO);
+        close(commands->fds[1]);
     }
 }
 
-char **handle_pipe(char **args, env_variables_t env_variables, int *fds)
+void restore_fds(int tmp_in, int tmp_out, commands_t *commands)
 {
-    if (pipe(fds) == -1) {
-        my_printf("pipe failed\n");
-        exit(84);
+    if (commands->prev && tmp_in != -1) {
+        close(commands->prev->fds[0]);
+        dup2(tmp_in, STDIN_FILENO);
+        close(tmp_in);
     }
-    exec_2(args, env_variables, fds);
-}
-
-void divide_array(int special_arg_id, char ***args, char ***new_array)
-{
-    int i;
-    int new_array_length;
-
-    for (new_array_length = 0; (*args)[new_array_length + special_arg_id + 1];
-        new_array_length++);
-    (*new_array) = malloc((new_array_length + 1) * sizeof(char *));
-    for (i = 0; (*args)[i + special_arg_id + 1]; i++) {
-        (*new_array)[i] = my_strdup((*args)[i + special_arg_id + 1]);
-        free((*args)[i + special_arg_id + 1]);
-        (*args)[i + special_arg_id + 1] = NULL;
+    if (commands->next && tmp_out != -1) {
+        close(commands->fds[1]);
+        dup2(tmp_out, STDOUT_FILENO);
+        close(tmp_out);
     }
-    (*new_array)[i] = NULL;
-    free((*args)[special_arg_id]);
-    (*args)[special_arg_id] = NULL;
-}
-
-//if ((*args)[special_arg_index + 1] == NULL) {
-//    my_printf("Invalid null command.\n");
-//    return 0;
-//}
-int handle_redirections(int special_arg_index, char ***args,
-    env_variables_t env_variab, int *fds)
-{
-    char **new_array;
-
-    if ((*args)[special_arg_index][0] == '|') {
-        divide_array(special_arg_index, args, &new_array);
-        handle_pipe(*args, env_variab, fds);
-        (*args) = new_array;
-        return 1;
-    }
-    if ((*args)[special_arg_index][0] == ';') {
-        divide_array(special_arg_index, args, &new_array);
-        my_exec(*args, env_variab, fds);
-        (*args) = new_array;
-        return 1;
-    }
-    return 0;
 }
