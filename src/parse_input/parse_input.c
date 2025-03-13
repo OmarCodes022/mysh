@@ -53,6 +53,8 @@ static void display_cmd_list(commands_t *head)
 
 //display_list(args_array);
 //display_cmd_list(commands);
+//display_list(args_array);
+//display_cmd_list(commands);
 int handle_input(char **args, env_variables_t env_variab)
 {
     static int status;

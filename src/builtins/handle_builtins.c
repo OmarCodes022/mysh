@@ -55,12 +55,12 @@ int handle_builtins(commands_t *commands, env_variables_t env_variab,
         {"unsetenv", &handle_unsetenv}
     };
 
-    handle_bi_cmds_redirections(tmp, commands);
     if (my_strcmp("exit", commands->array[0]) == 0)
         handle_exit(commands, env_variab, *status);
     for (int i = 0; i <
         (sizeof(bi_table) / sizeof(bi_table[0])); i++) {
         if (my_strcmp(commands->array[0], bi_table[i].command) == 0) {
+            handle_bi_cmds_redirections(tmp, commands);
             *status = bi_table[i].handle_the_builtin(commands, env_variab);
             free_array(commands->array);
             restore_fds(tmp[0], tmp[1], commands);

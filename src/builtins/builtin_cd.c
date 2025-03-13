@@ -63,9 +63,11 @@ env_variables_t update_env_variables_struct(env_variables_t env_variab,
 
     free(curr);
     handle_builtins(tmp, env_variab, &temp);
+    free_struct(tmp);
     args = build_setenv_args("OLDPWD", old_pwd);
     tmp = creat_tmp_node(args);
     handle_builtins(tmp, env_variab, &temp);
+    free_struct(tmp);
     if (*env_variab.OLDPWD)
         free(*env_variab.OLDPWD);
     *env_variab.OLDPWD = old_pwd ? my_strdup(old_pwd) : NULL;
@@ -75,9 +77,12 @@ env_variables_t update_env_variables_struct(env_variables_t env_variab,
 
 int handle_cd(commands_t *commands, env_variables_t env_variab)
 {
-    char *prev_pwd = getcwd(NULL, 0);
+    char *prev_pwd = NULL;
     char *target_dir = NULL;
 
+    if (commands->next)
+        return 0;
+    prev_pwd = getcwd(NULL, 0);
     if (commands->array[1] == NULL || commands->array[1][0] == '~') {
         target_dir = *env_variab.HOME ? *env_variab.HOME : "";
     } else if (commands->array[1][0] == '-') {
