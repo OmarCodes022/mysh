@@ -51,8 +51,32 @@ static void display_cmd_list(commands_t *head)
     }
 }
 
-//display_list(args_array);
-//display_cmd_list(commands);
+void free_array_in_struct(commands_t *commands)
+{
+    commands_t *head = commands;
+
+    while (head) {
+        free_array(head->array);
+        head = head->next;
+    }
+}
+
+int invalid_input(commands_t *commands)
+{
+    commands_t *head = commands;
+
+    while (head) {
+        if (head->next && !head->next->array[0]) {
+            write(2, "Invalid null command.\n", 22);
+            free_array_in_struct(commands);
+            free_struct(commands);
+            return 1;
+        }
+        head = head->next;
+    }
+    return 0;
+}
+
 //display_list(args_array);
 //display_cmd_list(commands);
 int handle_input(char **args, env_variables_t env_variab)
@@ -67,6 +91,8 @@ int handle_input(char **args, env_variables_t env_variab)
     if (!args_array)
         return status;
     commands = parse_commands(args_array);
+    if (invalid_input(commands))
+        return 1;
     head = commands;
     while (head) {
         status = my_exec(head, env_variab);
