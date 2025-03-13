@@ -96,11 +96,3 @@ int main(int ac, char **av, char **env)
         return handle_std_input(ac, av, env_variab);
     return handle_user_input(ac, av, env_variab);
 }
-
-//int main() {
-//    char *str = my_strdup("\"lol -l\" lol2 \" lol3\" end");
-//    char **array = my_str_to_word_array_new(str, " \t");
-//    display_list(array);
-//    free(str);
-//    free_array(array);
-//}

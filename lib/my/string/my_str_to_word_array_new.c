@@ -91,8 +91,11 @@ char **extract_quoted_text(char ***res)
 char **my_str_to_word_array_new(char *str, char *delim)
 {
     int word_index = 0;
-    char **res = malloc((count_words(str, delim) + 1) * sizeof(char *));
+    char **res;
 
+    if (!str || !(*str))
+        return NULL;
+    res = malloc((count_words(str, delim) + 1) * sizeof(char *));
     for (int word_length = 0; *str;) {
         while (*str && my_strchr(delim, *str))
             str++;

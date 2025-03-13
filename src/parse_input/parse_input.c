@@ -55,13 +55,15 @@ static void display_cmd_list(commands_t *head)
 //display_cmd_list(commands);
 int handle_input(char **args, env_variables_t env_variab)
 {
-    char **args_array = my_str_to_word_array_new(*args, " \t");
-    int status;
+    static int status;
     commands_t *commands;
     commands_t *head;
+    char **args_array = my_str_to_word_array_new(*args, " \t");
 
     free(*args);
     *args = NULL;
+    if (!args_array)
+        return status;
     commands = parse_commands(args_array);
     head = commands;
     while (head) {
