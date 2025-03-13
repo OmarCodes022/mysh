@@ -74,20 +74,20 @@ int setenv_new_variab(char ***env, char **arg)
     return 0;
 }
 
-int handle_setenv(char **arg, env_variables_t env_variab)
+int handle_setenv(commands_t *commands, env_variables_t env_variab)
 {
-    if (arg[1] == NULL) {
+    if (commands->array[1] == NULL) {
         for (int i = 0; (*env_variab.env)[i]; i++)
             my_printf("%s\n", (*env_variab.env)[i]);
         return 0;
     }
-    if (error_handling_setenv(arg)) {
+    if (error_handling_setenv(commands->array)) {
         return 1;
     }
     for (int i = 0; (*env_variab.env)[i]; i++) {
-        if (my_strncmp(arg[1], (*env_variab.env)[i],
-            my_strlen(arg[1])) == 0)
-            return setenv_existent_variab(*env_variab.env, i, arg);
+        if (my_strncmp(commands->array[1], (*env_variab.env)[i],
+            my_strlen(commands->array[1])) == 0)
+            return setenv_existent_variab(*env_variab.env, i, commands->array);
     }
-    return setenv_new_variab(env_variab.env, arg);
+    return setenv_new_variab(env_variab.env, commands->array);
 }

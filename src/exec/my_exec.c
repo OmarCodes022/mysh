@@ -40,10 +40,10 @@ int my_exec(commands_t *commands, env_variables_t env_variab)
     int tmp_in;
     int tmp_out;
 
+    if (handle_builtins(commands, env_variab, &status))
+        return status;
     backup_fds(&tmp_in, &tmp_out, commands);
     setup_pipes(commands);
-    if (handle_builtins(commands->array, env_variab, &status))
-        return status;
     child = fork();
     if (child == 0) {
         redirect_streams(commands);

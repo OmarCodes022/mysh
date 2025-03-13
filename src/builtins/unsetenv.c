@@ -53,14 +53,14 @@ int helper_function_unsetenv(char **arg, env_variables_t env_variab, int y)
     return 0;
 }
 
-int handle_unsetenv(char **arg, env_variables_t env_variab)
+int handle_unsetenv(commands_t *commands, env_variables_t env_variab)
 {
-    if (!arg[1]) {
+    if (!commands->array[1]) {
         write(2, "unsetenv: Too few arguments.\n", 29);
         return 84;
     }
-    for (int y = 1; arg[y]; y++) {
-        helper_function_unsetenv(arg, env_variab, y);
+    for (int y = 1; commands->array[y]; y++) {
+        helper_function_unsetenv(commands->array, env_variab, y);
     }
     return 0;
 }

@@ -21,36 +21,49 @@
 #include <mystd.h>
 
 
-int handle_exit(char **arg, env_variables_t env_variab, int status)
+int handle_exit(commands_t *commands, env_variables_t env_variab, int status)
 {
     int return_code;
 
-    if (arg[1] != NULL) {
-        return_code = my_getnbr(arg[1]);
+    if (commands->array[1] != NULL) {
+        return_code = my_getnbr(commands->array[1]);
     } else {
         return_code = status;
     }
     free(*env_variab.HOME);
     free(*env_variab.OLDPWD);
     free_array(*env_variab.env);
-    free_array(arg);
+    free_array(commands->array);
+    free_struct(commands);
     exit(return_code);
 }
 
-int handle_builtins(char **arg, env_variables_t env_variab, int *status)
+void handle_bi_cmds_redirections(int *iofds, commands_t *commands)
 {
-    builtin_commands_t commands[] = {
+    backup_fds(iofds, iofds + 1, commands);
+    setup_pipes(commands);
+    redirect_streams(commands);
+}
+
+int handle_builtins(commands_t *commands, env_variables_t env_variab,
+    int *status)
+{
+    int tmp[2];
+    builtin_commands_t bi_table[] = {
         {"cd", &handle_cd},
         {"setenv", &handle_setenv},
         {"unsetenv", &handle_unsetenv}
     };
 
-    if (my_strcmp("exit", arg[0]) == 0)
-        handle_exit(arg, env_variab, *status);
-    for (int i = 0; i < (sizeof(commands) / sizeof(commands[0])); i++) {
-        if (my_strcmp(arg[0], commands[i].command) == 0) {
-            *status = commands[i].handle_the_builtin(arg, env_variab);
-            free_array(arg);
+    handle_bi_cmds_redirections(tmp, commands);
+    if (my_strcmp("exit", commands->array[0]) == 0)
+        handle_exit(commands, env_variab, *status);
+    for (int i = 0; i <
+        (sizeof(bi_table) / sizeof(bi_table[0])); i++) {
+        if (my_strcmp(commands->array[0], bi_table[i].command) == 0) {
+            *status = bi_table[i].handle_the_builtin(commands, env_variab);
+            free_array(commands->array);
+            restore_fds(tmp[0], tmp[1], commands);
             return 1;
         }
     }

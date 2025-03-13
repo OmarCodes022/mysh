@@ -43,17 +43,29 @@ char **build_setenv_args(const char *var_name, char *value)
     return args;
 }
 
+commands_t *creat_tmp_node(char **array)
+{
+    commands_t *new_node = malloc(sizeof(commands_t));
+
+    new_node->array = array;
+    new_node->prev = NULL;
+    new_node->next = NULL;
+    return new_node;
+}
+
 env_variables_t update_env_variables_struct(env_variables_t env_variab,
     char *old_pwd)
 {
     int temp;
     char *curr = getcwd(NULL, 0);
     char **args = build_setenv_args("PWD", curr);
+    commands_t *tmp = creat_tmp_node(args);
 
     free(curr);
-    handle_builtins(args, env_variab, &temp);
+    handle_builtins(tmp, env_variab, &temp);
     args = build_setenv_args("OLDPWD", old_pwd);
-    handle_builtins(args, env_variab, &temp);
+    tmp = creat_tmp_node(args);
+    handle_builtins(tmp, env_variab, &temp);
     if (*env_variab.OLDPWD)
         free(*env_variab.OLDPWD);
     *env_variab.OLDPWD = old_pwd ? my_strdup(old_pwd) : NULL;
@@ -61,17 +73,17 @@ env_variables_t update_env_variables_struct(env_variables_t env_variab,
     return env_variab;
 }
 
-int handle_cd(char **arg, env_variables_t env_variab)
+int handle_cd(commands_t *commands, env_variables_t env_variab)
 {
     char *prev_pwd = getcwd(NULL, 0);
     char *target_dir = NULL;
 
-    if (arg[1] == NULL || arg[1][0] == '~') {
+    if (commands->array[1] == NULL || commands->array[1][0] == '~') {
         target_dir = *env_variab.HOME ? *env_variab.HOME : "";
-    } else if (arg[1][0] == '-') {
+    } else if (commands->array[1][0] == '-') {
         target_dir = *env_variab.OLDPWD ? *env_variab.OLDPWD : "";
     } else {
-        target_dir = arg[1];
+        target_dir = commands->array[1];
     }
     if (chdir(target_dir) == -1) {
         write_to_stderr(target_dir);
