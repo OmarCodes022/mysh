@@ -20,10 +20,24 @@
 #include <string.h>
 
 
-commands_t *create_node(char **command)
+redirections_t check_redir(char *rediretion)
+{
+    if (!rediretion) {
+        return NONE;
+    }
+    if (*rediretion == '|') {
+        return PIPE;
+    }
+    if (*rediretion == ';')
+        return SEMI_COLUMN;
+    return NONE;
+}
+
+commands_t *create_node(char **command, char *redirection)
 {
     commands_t *new_node = malloc(sizeof(commands_t));
 
+    new_node->redirections = check_redir(redirection);
     new_node->array = command;
     new_node->prev = NULL;
     new_node->next = NULL;
@@ -58,18 +72,18 @@ commands_t *parse_commands(char **args_array)
     commands_t *head = NULL;
     commands_t *current = NULL;
     int cmd_start = 0;
-    int cmd_args_count = 0;
-    char **command;
+    int single_cmd_arg_id = 0;
+    char **cmd;
     int num_args = array_size(args_array);
 
     for (int i = 0; i <= num_args; i++) {
-        if (args_array[i] == NULL || args_array[i][0] == '|') {
-            command = copy_command_args(args_array, cmd_start, cmd_args_count);
-            add_node_to_list(&head, &current, create_node(command));
+        if (args_array[i] == NULL || check_redir(args_array[i]) != NONE) {
+            cmd = copy_command_args(args_array, cmd_start, single_cmd_arg_id);
+            add_node_to_list(&head, &current, create_node(cmd, args_array[i]));
             cmd_start = i + 1;
-            cmd_args_count = 0;
+            single_cmd_arg_id = 0;
         } else {
-            cmd_args_count++;
+            single_cmd_arg_id++;
         }
     }
     free_array(args_array);

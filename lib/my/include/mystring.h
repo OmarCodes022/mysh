@@ -42,5 +42,6 @@ char *my_strchr(char *str, char c);
 char **my_str_to_word_array_new(char *str, char *delim);
 char *my_strndup(const char *str, size_t n);
 int array_size(char **array);
+char *my_strpbrk(const char *str, const char *accept);
 
 #endif

@@ -42,6 +42,7 @@ SRC_FILES = string/my_revstr.c				\
 			string/my_strchr.c 				\
 			string/my_strndup.c 			\
 			string/array_size.c 			\
+			string/my_strpbrk.c 			\
 			io/my_printf.c 					\
 			io/my_printf_get_conversion.c 	\
 			io/my_printf_length_modifier.c 	\

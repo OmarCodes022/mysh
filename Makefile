@@ -17,6 +17,7 @@ SOURCES = src/main.c											\
 			src/builtins/setenv.c 								\
 			src/builtins/unsetenv.c 							\
 			src/parse_input/parse_input.c 						\
+			src/parse_input/split_input.c 						\
 			src/parse_input/populate_cmds_linked_list.c 		\
 			src/handle_redirections/handle_redirections.c 		\
 

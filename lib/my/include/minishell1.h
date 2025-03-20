@@ -15,9 +15,16 @@ typedef struct {
     char ***env;
 } env_variables_t;
 
+typedef enum {
+    NONE,
+    PIPE,
+    SEMI_COLUMN,
+} redirections_t;
+
 typedef struct commands_s {
     char **array;
     int fds[2];
+    redirections_t redirections;
     int is_frist;
     int is_last;
     struct commands_s *next;
@@ -49,5 +56,6 @@ void setup_pipes(commands_t *commands);
 void backup_fds(int *tmp_in, int *tmp_out, commands_t *commands);
 commands_t *parse_commands(char **args_array);
 void free_struct(commands_t *commands);
+char **split_special_chars(char **args_array, const char *specials);
 
 #endif /* !MINISHELL1_H_ */
