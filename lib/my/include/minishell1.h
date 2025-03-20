@@ -19,14 +19,17 @@ typedef enum {
     NONE,
     PIPE,
     SEMI_COLUMN,
+    REDIR_OUT,         // `>`
+    REDIR_OUT_APPEND,  // `>>`
+    REDIR_IN,          // `<`
+    REDIR_IN_APPEND    // '<<'
 } redirections_t;
 
 typedef struct commands_s {
     char **array;
     int fds[2];
     redirections_t redirections;
-    int is_frist;
-    int is_last;
+    char *redirect_file;
     struct commands_s *next;
     struct commands_s *prev;
 } commands_t;
