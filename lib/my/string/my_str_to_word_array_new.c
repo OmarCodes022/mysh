@@ -109,6 +109,8 @@ char **my_str_to_word_array_new(char *str, char *delim)
         while (*str && my_strchr(delim, *str))
             str++;
         word_length = word_lenth(str, delim);
+        if (word_length == 0)
+            break;
         res[word_index] = my_strndup(str, word_length);
         str += word_length;
         word_index++;
