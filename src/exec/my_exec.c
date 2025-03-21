@@ -60,7 +60,7 @@ int my_exec(commands_t *commands, env_variables_t env_variab)
     if (child != 0) {
         free_array(commands->array);
         restore_fds(tmp_in, tmp_out, commands);
-        if (commands->next)
+        if (commands->next && commands->redirections == PIPE)
             return status;
         waitpid(child, &status, 0);
         status = !handle_segv(status) ? WEXITSTATUS(status) : status;

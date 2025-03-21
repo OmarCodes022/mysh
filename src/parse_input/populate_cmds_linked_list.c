@@ -67,7 +67,7 @@ char **copy_command_args(char **args_array, int start, int count)
     return command;
 }
 
-commands_t *parse_commands(char **args_array)
+commands_t *populate_cmds_linked_list(char **args_array)
 {
     commands_t *head = NULL;
     commands_t *current = NULL;

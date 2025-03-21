@@ -57,7 +57,9 @@ void restore_fds(int tmp_in, int tmp_out, commands_t *commands);
 void redirect_streams(commands_t *commands);
 void setup_pipes(commands_t *commands);
 void backup_fds(int *tmp_in, int *tmp_out, commands_t *commands);
-commands_t *parse_commands(char **args_array);
+commands_t *populate_cmds_linked_list(char **args_array);
+char **tokenize_input(char **args);
+int invalid_input(commands_t *commands);
 void free_struct(commands_t *commands);
 char **split_special_chars(char **args_array, const char *specials);
 

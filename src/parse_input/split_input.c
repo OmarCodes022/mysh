@@ -69,3 +69,13 @@ char **split_special_chars(char **args_array, const char *specials)
     free_array(args_array);
     return new_args;
 }
+
+char **tokenize_input(char **args)
+{
+    char **args_array = my_str_to_word_array_new(*args, " \t");
+
+    free(*args);
+    *args = NULL;
+    args_array = split_special_chars(args_array, ";|");
+    return args_array;
+}
