@@ -31,7 +31,7 @@ int count_new_size(char **args_array, const char *specials)
 
 void add_token(char **new_args, int *index, char *token, int length)
 {
-    new_args[*index] = strndup(token, length);
+    new_args[*index] = my_strndup(token, length);
     (*index)++;
 }
 

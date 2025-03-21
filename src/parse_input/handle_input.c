@@ -30,7 +30,7 @@ void free_struct(commands_t *commands)
     }
 }
 
-void free_array_in_struct(commands_t *commands)
+void free_arrays_in_struct(commands_t *commands)
 {
     commands_t *head = commands;
 
@@ -46,9 +46,9 @@ int invalid_input(commands_t *commands)
 
     while (head) {
         if (head->next && head->redirections == PIPE
-                && !head->next->array[0]) {
+                && (!head->next->array[0] || !head->array[0])) {
             write(2, "Invalid null command.\n", 22);
-            free_array_in_struct(commands);
+            free_arrays_in_struct(commands);
             free_struct(commands);
             return 1;
         }
@@ -71,11 +71,11 @@ static void display_cmd_list(commands_t *head)
         if (current->prev)
             my_printf("has prev\n");
         if (current->redirections == PIPE)
-            printf("PIPE\n");
+            my_printf("PIPE\n");
         if (current->redirections == SEMI_COLUMN)
-            printf("SEMI_COLUMN\n");
+            my_printf("SEMI_COLUMN\n");
         if (current->redirections == NONE)
-            printf("NONE\n");
+            my_printf("NONE\n");
         my_printf("\n");
         current = current->next;
     }

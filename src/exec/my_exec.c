@@ -18,6 +18,7 @@
 #include <minishell1.h>
 #include <myint.h>
 #include <string.h>
+#include <stdbool.h>
 
 int handle_segv(int status)
 {
@@ -33,6 +34,17 @@ int handle_segv(int status)
     }
 }
 
+pid_t handle_child(commands_t *commands, env_variables_t env_variab)
+{
+    pid_t child = fork();
+
+    if (child != 0)
+        return child;
+    redirect_streams(commands);
+    handle_command(commands->array, env_variab);
+    return child;
+}
+
 int my_exec(commands_t *commands, env_variables_t env_variab)
 {
     static int status;
@@ -44,14 +56,13 @@ int my_exec(commands_t *commands, env_variables_t env_variab)
         return status;
     backup_fds(&tmp_in, &tmp_out, commands);
     setup_pipes(commands);
-    child = fork();
-    if (child == 0) {
-        redirect_streams(commands);
-        handle_command(commands->array, env_variab);
-    } else {
+    child = handle_child(commands, env_variab);
+    if (child != 0) {
         free_array(commands->array);
-        waitpid(child, &status, 0);
         restore_fds(tmp_in, tmp_out, commands);
+        if (commands->next)
+            return status;
+        waitpid(child, &status, 0);
         status = !handle_segv(status) ? WEXITSTATUS(status) : status;
         return status;
     }

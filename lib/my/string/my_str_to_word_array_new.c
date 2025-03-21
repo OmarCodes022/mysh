@@ -34,7 +34,7 @@ static size_t substring_length(const char *str)
     return length + 1;
 }
 
-size_t word_lenth(char *str, char *delim)
+static size_t word_lenth(char *str, char *delim)
 {
     size_t word_length = 0;
 
@@ -88,12 +88,21 @@ char **extract_quoted_text(char ***res)
     }
 }
 
+int is_empty_string(char *str, char *delim)
+{
+    for (int i = 0; str[i]; i++) {
+        if (!my_strchr(delim, str[i]))
+            return 0;
+    }
+    return 1;
+}
+
 char **my_str_to_word_array_new(char *str, char *delim)
 {
     int word_index = 0;
     char **res;
 
-    if (!str || !(*str))
+    if (!str || is_empty_string(str, delim))
         return NULL;
     res = malloc((count_words(str, delim) + 1) * sizeof(char *));
     for (int word_length = 0; *str;) {
