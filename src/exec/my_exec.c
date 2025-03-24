@@ -41,6 +41,7 @@ pid_t handle_child(commands_t *commands, env_variables_t env_variab)
     if (child != 0)
         return child;
     redirect_streams(commands);
+    handle_files_redirections(commands);
     handle_command(commands->array, env_variab);
     return child;
 }

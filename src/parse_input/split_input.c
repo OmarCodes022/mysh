@@ -19,41 +19,74 @@
 #include <myint.h>
 #include <string.h>
 
-int count_new_size(char **args_array, const char *specials)
-{
-    int count = 0;
 
-    for (int i = 0; args_array[i]; i++)
-        for (char *p = args_array[i]; *p; p++)
-            count += (my_strpbrk(p, specials) ? 2 : 1);
-    return count;
+const char *special_operators[] = {
+    "<<<", ">>|", ">>", "<<", "&&", "||", ">&", "<&", "|", ";", ">", "<", NULL
+};
+
+const char *get_operator(const char *str)
+{
+    for (int i = 0; special_operators[i]; i++) {
+        if (my_strncmp(str, special_operators[i],
+                my_strlen(special_operators[i])) == 0)
+            return special_operators[i];
+    }
+    return NULL;
 }
 
-void add_token(char **new_args, int *index, char *token, int length)
+int get_token_length(char *token)
+{
+    int len = 0;
+
+    while (token[len] && !get_operator(&token[len]))
+        len++;
+    return len;
+}
+
+static void add_token(char **new_args, int *index, char *token, int length)
 {
     new_args[*index] = my_strndup(token, length);
     (*index)++;
 }
 
-void process_string(char **new_args, int *index, char *token,
-    const char *specials)
+static void process_string(char **new_args, int *index, char *token)
 {
-    char *special_pos;
-    int special_index;
+    const char *op;
+    int len;
 
     while (*token) {
-        special_pos = my_strpbrk(token, specials);
-        if (!special_pos)
-            return add_token(new_args, index, token, strlen(token));
-        special_index = special_pos - token;
-        if (special_index)
-            add_token(new_args, index, token, special_index);
-        add_token(new_args, index, special_pos, 1);
-        token = special_pos + 1;
+        op = get_operator(token);
+        if (op) {
+            add_token(new_args, index, token, strlen(op));
+            token += my_strlen(op);
+        } else {
+            len = get_token_length(token);
+            add_token(new_args, index, token, len);
+            token += len;
+        }
     }
 }
 
-char **split_special_chars(char **args_array, const char *specials)
+static int count_new_size(char **args_array)
+{
+    int count = 0;
+    char *token;
+    const char *op;
+    int len;
+
+    for (int i = 0; args_array[i]; i++) {
+        token = args_array[i];
+        while (*token) {
+            op = get_operator(token);
+            len = op ? my_strlen(op) : get_token_length(token);
+            count++;
+            token += len;
+        }
+    }
+    return count;
+}
+
+static char **split_special_chars(char **args_array)
 {
     int count;
     char **new_args;
@@ -61,21 +94,22 @@ char **split_special_chars(char **args_array, const char *specials)
 
     if (!args_array)
         return NULL;
-    count = count_new_size(args_array, specials);
+    count = count_new_size(args_array);
     new_args = malloc((count + 1) * sizeof(char *));
     for (int i = 0; args_array[i]; i++)
-        process_string(new_args, &index, args_array[i], specials);
+        process_string(new_args, &index, args_array[i]);
     new_args[index] = NULL;
     free_array(args_array);
     return new_args;
 }
 
+//display_list(args_array);
 char **tokenize_input(char **args)
 {
     char **args_array = my_str_to_word_array_new(*args, " \t");
 
     free(*args);
     *args = NULL;
-    args_array = split_special_chars(args_array, ";|");
+    args_array = split_special_chars(args_array);
     return args_array;
 }

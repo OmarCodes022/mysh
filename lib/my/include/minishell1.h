@@ -17,12 +17,14 @@ typedef struct {
 
 typedef enum {
     NONE,
-    PIPE,
-    SEMI_COLUMN,
-    REDIR_OUT,         // `>`
-    REDIR_OUT_APPEND,  // `>>`
-    REDIR_IN,          // `<`
-    REDIR_IN_APPEND    // '<<'
+    PIPE,           // `|`
+    SEMI_COLUMN,    // `;`
+    REDIR_OUT,      // `>`
+    REDIR_APPEND,   // `>>`
+    REDIR_IN,       // `<`
+    REDIR_HERE_DOC, // `<<`
+    AND_IF,         // `&&`
+    OR_IF           // `||`
 } redirections_t;
 
 typedef struct commands_s {
@@ -41,26 +43,59 @@ typedef struct {
 } builtin_commands_t;
 
 
+/* ========================================================================= */
+/*                              🔧 ENVIRONMENT                               */
+/* ========================================================================= */
+
 char *parse_env(char *variable, char **env);
-int handle_unsetenv(commands_t *commands, env_variables_t env_variab);
 int handle_setenv(commands_t *commands, env_variables_t env_variab);
+int handle_unsetenv(commands_t *commands, env_variables_t env_variab);
+
+
+/* ========================================================================= */
+/*                             📁 BUILT-IN COMMANDS                          */
+/* ========================================================================= */
+
+int handle_builtins(commands_t *commands,
+    env_variables_t env_variab,int *status);
 int handle_cd(commands_t *commands, env_variables_t env_variab);
-int handle_builtins(commands_t *commands, env_variables_t env_variab,
-    int *status);
-int my_exec(commands_t *commands, env_variables_t env_variab);
-int count_env_lines(char **env);
-void write_to_stderr(char *command);
+
+/* ========================================================================= */
+/*                             🧠 INPUT & PARSING                            */
+/* ========================================================================= */
+
 int handle_input(char **args, env_variables_t env_variab);
-void handle_command(char **arg, env_variables_t env_variab);
-int handle_segv(int status);
-void restore_fds(int tmp_in, int tmp_out, commands_t *commands);
-void redirect_streams(commands_t *commands);
-void setup_pipes(commands_t *commands);
-void backup_fds(int *tmp_in, int *tmp_out, commands_t *commands);
-commands_t *populate_cmds_linked_list(char **args_array);
 char **tokenize_input(char **args);
+commands_t *populate_cmds_linked_list(char **args_array);
 int invalid_input(commands_t *commands);
+
+
+/* ========================================================================= */
+/*                            🚀 EXECUTION FLOW                              */
+/* ========================================================================= */
+
+int my_exec(commands_t *commands, env_variables_t env_variab);
+void handle_command(char **array, env_variables_t env_variab);
+int handle_segv(int status);
+void write_to_stderr(char *command);
+
+
+/* ========================================================================= */
+/*                            🔄 REDIRECTION / PIPES                         */
+/* ========================================================================= */
+
+void setup_pipes(commands_t *commands);
+void redirect_streams(commands_t *commands);
+void restore_fds(int tmp_in, int tmp_out, commands_t *commands);
+void backup_fds(int *tmp_in, int *tmp_out, commands_t *commands);
+void handle_files_redirections(commands_t *commands);
+
+
+/* ========================================================================= */
+/*                               🧼 CLEANUP                                  */
+/* ========================================================================= */
+
 void free_struct(commands_t *commands);
-char **split_special_chars(char **args_array, const char *specials);
+
 
 #endif /* !MINISHELL1_H_ */

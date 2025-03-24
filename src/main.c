@@ -18,14 +18,6 @@
 #include <minishell1.h>
 #include <string.h>
 
-int count_env_lines(char **env)
-{
-    int count = 0;
-
-    while (env[count])
-        count++;
-    return count;
-}
 
 static char *get_curr_path(void)
 {
@@ -78,7 +70,7 @@ int handle_std_input(int ac, char **av, env_variables_t env_variab)
 
 int main(int ac, char **av, char **env)
 {
-    char **env_m = malloc((count_env_lines(env) + 1) * sizeof(char *));
+    char **env_m = malloc((array_size(env) + 1) * sizeof(char *));
     char *home_value;
     char *oldpwd_value;
     env_variables_t env_variab = {0};

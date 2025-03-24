@@ -63,7 +63,7 @@ int setenv_existent_variab(char **env, int i, char **arg)
 
 int setenv_new_variab(char ***env, char **arg)
 {
-    int env_lines = count_env_lines((*env));
+    int env_lines = array_size((*env));
 
     *env = my_realloc(*env, (env_lines + 2) * sizeof(char *),
         (env_lines) * sizeof(char *));

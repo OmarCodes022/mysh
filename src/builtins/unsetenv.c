@@ -23,7 +23,7 @@
 char **decaler_les_variables(char **env, int i)
 {
     int index = 0;
-    int env_lines = count_env_lines(env);
+    int env_lines = array_size(env);
     char **res = malloc((env_lines) * sizeof(char *));
 
     for (int j = 0; (env)[j]; j++) {
@@ -41,7 +41,7 @@ char **decaler_les_variables(char **env, int i)
 int helper_function_unsetenv(char **arg, env_variables_t env_variab, int y)
 {
     int len = my_strlen(arg[y]);
-    int env_lines = count_env_lines(*env_variab.env);
+    int env_lines = array_size(*env_variab.env);
 
     for (int i = 0; i < env_lines; i++) {
         if (my_strncmp((*env_variab.env)[i], arg[y], len) == 0 &&

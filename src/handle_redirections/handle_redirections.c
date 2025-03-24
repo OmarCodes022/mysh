@@ -19,6 +19,11 @@
 #include <myint.h>
 #include <string.h>
 
+void handle_files_redirections(commands_t *commands)
+{
+    ;
+}
+
 void backup_fds(int *tmp_in, int *tmp_out, commands_t *commands)
 {
     if (commands->prev && commands->prev->redirections == PIPE)
