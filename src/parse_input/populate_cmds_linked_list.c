@@ -20,17 +20,36 @@
 #include <string.h>
 
 
-redirections_t check_redir(char *rediretion)
+static const redir_entry_t redir_map[] = {
+    {"|", PIPE},
+    {";", SEMI_COLUMN},
+    {">", REDIR_OUT},
+    {">>", REDIR_APPEND},
+    {"<", REDIR_IN},
+    {"<<", REDIR_HERE_DOC},
+    {">>|", REDIR_OUT_FORCE},
+    {"&&", AND_IF},
+    {"||", OR_IF},
+    {">&", REDIR_OUT_ERR},
+    {"<&", REDIR_IN_DUP},
+    {"<<<", REDIR_HERE_STR},
+    {NULL, NONE},
+};
+
+static redirections_t find_redir_type(const char *symbol)
 {
-    if (!rediretion) {
-        return NONE;
+    for (int i = 0; redir_map[i].symbol; i++) {
+        if (!my_strcmp(symbol, redir_map[i].symbol))
+            return redir_map[i].type;
     }
-    if (*rediretion == '|') {
-        return PIPE;
-    }
-    if (*rediretion == ';')
-        return SEMI_COLUMN;
     return NONE;
+}
+
+redirections_t check_redir(const char *redir)
+{
+    if (!redir)
+        return NONE;
+    return find_redir_type(redir);
 }
 
 commands_t *create_node(char **command, char *redirection)

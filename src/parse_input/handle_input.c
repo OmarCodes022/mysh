@@ -20,25 +20,38 @@
 #include <string.h>
 
 
+static void print_redirection(redirections_t type)
+{
+    int max;
+    const char *labels[] = {
+        "NONE", "PIPE", "SEMI_COLUMN",
+        "REDIR_OUT", "REDIR_APPEND", "REDIR_IN",
+        "REDIR_HERE_DOC", "REDIR_OUT_FORCE",
+        "AND_IF", "OR_IF",
+        "REDIR_OUT_ERR", "REDIR_IN_DUP", "REDIR_HERE_STR"
+    };
+
+    max = sizeof(labels) / sizeof(labels[0]);
+    if (type >= 0 && type < max)
+        my_printf("Redirection: %s\n", labels[type]);
+    else
+        my_printf("Redirection: UNKNOWN\n");
+}
+
 static void display_cmd_list(commands_t *head)
 {
     commands_t *current = head;
     int index = 1;
 
     while (current) {
-        my_printf("Command %d: ", index++);
-        for (int i = 0; current->array[i]; i++)
-            my_printf("%s ", current->array[i]);
-        if (current->next)
-            my_printf("has next\n");
+        my_printf("Command %d:\n", index++);
+        for (int i = 0; current->array && current->array[i]; i++)
+            my_printf("  Arg[%d]: %s\n", i, current->array[i]);
         if (current->prev)
-            my_printf("has prev\n");
-        if (current->redirections == PIPE)
-            my_printf("PIPE\n");
-        if (current->redirections == SEMI_COLUMN)
-            my_printf("SEMI_COLUMN\n");
-        if (current->redirections == NONE)
-            my_printf("NONE\n");
+            my_printf("  Has prev\n");
+        if (current->next)
+            my_printf("  Has next\n");
+        print_redirection(current->redirections);
         my_printf("\n");
         current = current->next;
     }

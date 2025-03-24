@@ -16,16 +16,25 @@ typedef struct {
 } env_variables_t;
 
 typedef enum {
-    NONE,
-    PIPE,           // `|`
-    SEMI_COLUMN,    // `;`
-    REDIR_OUT,      // `>`
-    REDIR_APPEND,   // `>>`
-    REDIR_IN,       // `<`
-    REDIR_HERE_DOC, // `<<`
-    AND_IF,         // `&&`
-    OR_IF           // `||`
+    NONE,            // No redirection
+    PIPE,            // |
+    SEMI_COLUMN,     // ;
+    REDIR_OUT,       // >
+    REDIR_APPEND,    // >>
+    REDIR_IN,        // <
+    REDIR_HERE_DOC,  // <<
+    REDIR_OUT_FORCE, // >>|
+    AND_IF,          // &&
+    OR_IF,           // ||
+    REDIR_OUT_ERR,   // >&
+    REDIR_IN_DUP,    // <&
+    REDIR_HERE_STR,  // <<< (heredoc string input)
 } redirections_t;
+
+typedef struct {
+    const char *symbol;
+    redirections_t type;
+} redir_entry_t;
 
 typedef struct commands_s {
     char **array;
@@ -57,7 +66,7 @@ int handle_unsetenv(commands_t *commands, env_variables_t env_variab);
 /* ========================================================================= */
 
 int handle_builtins(commands_t *commands,
-    env_variables_t env_variab,int *status);
+    env_variables_t env_variab, int *status);
 int handle_cd(commands_t *commands, env_variables_t env_variab);
 
 /* ========================================================================= */
