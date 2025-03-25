@@ -77,8 +77,6 @@ int handle_input(char **args, env_variables_t env_variab)
     if (!args_array)
         return status;
     commands = populate_cmds_linked_list(args_array);
-    display_cmd_list(commands);
-    return 0;
     if (invalid_input(commands))
         return 1;
     head = commands;
