@@ -8,6 +8,7 @@
 #ifndef MINISHELL1_H_
     #define MINISHELL1_H_
     #define _GNU_SOURCE
+    #include <stdbool.h>
 
 typedef struct {
     char **HOME;
@@ -16,20 +17,29 @@ typedef struct {
 } env_variables_t;
 
 typedef enum {
-    NONE,            // No redirection
+    NONE,            // none
     PIPE,            // |
+    AND_IF,          // &&
+    OR_IF,           // ||
     SEMI_COLUMN,     // ;
+} operators_t;
+
+typedef enum {
+    REDIR_NONE,      // No redirection
     REDIR_OUT,       // >
     REDIR_APPEND,    // >>
     REDIR_IN,        // <
     REDIR_HERE_DOC,  // <<
     REDIR_OUT_FORCE, // >>|
-    AND_IF,          // &&
-    OR_IF,           // ||
     REDIR_OUT_ERR,   // >&
     REDIR_IN_DUP,    // <&
     REDIR_HERE_STR,  // <<< (heredoc string input)
 } redirections_t;
+
+typedef struct {
+    const char *symbol;
+    operators_t type;
+} operators_map_t;
 
 typedef struct {
     const char *symbol;
@@ -39,11 +49,22 @@ typedef struct {
 typedef struct commands_s {
     char **array;
     int fds[2];
+    operators_t operators;
     redirections_t redirections;
     char *redirect_file;
     struct commands_s *next;
     struct commands_s *prev;
 } commands_t;
+
+typedef struct {
+    int start;
+    int index;
+    char **args;
+    commands_t *head;
+    commands_t *curr;
+    redirections_t redir;
+    char *file;
+} parse_ctx_t;
 
 typedef struct {
     char command[50];
@@ -76,6 +97,10 @@ int handle_cd(commands_t *commands, env_variables_t env_variab);
 int handle_input(char **args, env_variables_t env_variab);
 char **tokenize_input(char **args);
 commands_t *populate_cmds_linked_list(char **args_array);
+redirections_t check_redir(const char *redir);
+bool redirection_requires_file(redirections_t type);
+bool is_redirection(char *arg);
+operators_t check_op(const char *redir);
 int invalid_input(commands_t *commands);
 
 

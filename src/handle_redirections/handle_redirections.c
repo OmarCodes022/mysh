@@ -19,33 +19,29 @@
 #include <myint.h>
 #include <string.h>
 
-void handle_files_redirections(commands_t *commands)
-{
-    ;
-}
 
 void backup_fds(int *tmp_in, int *tmp_out, commands_t *commands)
 {
-    if (commands->prev && commands->prev->redirections == PIPE)
+    if (commands->prev && commands->prev->operators == PIPE)
         *tmp_in = dup(STDIN_FILENO);
-    if (commands->next && commands->redirections == PIPE)
+    if (commands->next && commands->operators == PIPE)
         *tmp_out = dup(STDOUT_FILENO);
 }
 
 void setup_pipes(commands_t *commands)
 {
-    if (commands->next && commands->redirections == PIPE) {
+    if (commands->next && commands->operators == PIPE) {
         pipe(commands->fds);
     }
 }
 
 void redirect_streams(commands_t *commands)
 {
-    if (commands->prev && commands->prev->redirections == PIPE) {
+    if (commands->prev && commands->prev->operators == PIPE) {
         dup2(commands->prev->fds[0], STDIN_FILENO);
         close(commands->prev->fds[0]);
     }
-    if (commands->next && commands->redirections == PIPE) {
+    if (commands->next && commands->operators == PIPE) {
         dup2(commands->fds[1], STDOUT_FILENO);
         close(commands->fds[1]);
     }
@@ -53,12 +49,12 @@ void redirect_streams(commands_t *commands)
 
 void restore_fds(int tmp_in, int tmp_out, commands_t *commands)
 {
-    if (commands->prev && commands->prev->redirections == PIPE) {
+    if (commands->prev && commands->prev->operators == PIPE) {
         close(commands->prev->fds[0]);
         dup2(tmp_in, STDIN_FILENO);
         close(tmp_in);
     }
-    if (commands->next && commands->redirections == PIPE) {
+    if (commands->next && commands->operators == PIPE) {
         close(commands->fds[1]);
         dup2(tmp_out, STDOUT_FILENO);
         close(tmp_out);

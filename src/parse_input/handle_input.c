@@ -20,37 +20,44 @@
 #include <string.h>
 
 
+static void print_operator(operators_t type)
+{
+    const char *labels[] = {"NONE", "PIPE", "AND_IF", "OR_IF", "SEMI_COLUMN"};
+    int max = sizeof(labels) / sizeof(labels[0]);
+
+    if (type >= 0 && type < max)
+        my_printf("Operator: %s\n", labels[type]);
+    else
+        my_printf("Operator: UNKNOWN\n");
+}
+
 static void print_redirection(redirections_t type)
 {
-    int max;
     const char *labels[] = {
-        "NONE", "PIPE", "SEMI_COLUMN",
-        "REDIR_OUT", "REDIR_APPEND", "REDIR_IN",
-        "REDIR_HERE_DOC", "REDIR_OUT_FORCE",
-        "AND_IF", "OR_IF",
-        "REDIR_OUT_ERR", "REDIR_IN_DUP", "REDIR_HERE_STR"
+        "REDIR_NONE", "REDIR_OUT", "REDIR_APPEND", "REDIR_IN",
+        "REDIR_HERE_DOC", "REDIR_OUT_FORCE", "REDIR_OUT_ERR",
+        "REDIR_IN_DUP", "REDIR_HERE_STR"
     };
+    int max = sizeof(labels) / sizeof(labels[0]);
 
-    max = sizeof(labels) / sizeof(labels[0]);
     if (type >= 0 && type < max)
         my_printf("Redirection: %s\n", labels[type]);
     else
         my_printf("Redirection: UNKNOWN\n");
 }
 
-static void display_cmd_list(commands_t *head)
+void display_cmd_list(commands_t *head)
 {
-    commands_t *current = head;
     int index = 1;
+    commands_t *current = head;
 
     while (current) {
         my_printf("Command %d:\n", index++);
         for (int i = 0; current->array && current->array[i]; i++)
             my_printf("  Arg[%d]: %s\n", i, current->array[i]);
-        if (current->prev)
-            my_printf("  Has prev\n");
-        if (current->next)
-            my_printf("  Has next\n");
+        if (current->redirect_file)
+            my_printf("  Redirect File: %s\n", current->redirect_file);
+        print_operator(current->operators);
         print_redirection(current->redirections);
         my_printf("\n");
         current = current->next;
@@ -59,6 +66,7 @@ static void display_cmd_list(commands_t *head)
 
 //display_list(args_array);
 //display_cmd_list(commands);
+//return 0;
 int handle_input(char **args, env_variables_t env_variab)
 {
     static int status;
@@ -69,6 +77,8 @@ int handle_input(char **args, env_variables_t env_variab)
     if (!args_array)
         return status;
     commands = populate_cmds_linked_list(args_array);
+    display_cmd_list(commands);
+    return 0;
     if (invalid_input(commands))
         return 1;
     head = commands;

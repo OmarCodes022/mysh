@@ -45,7 +45,7 @@ int invalid_input(commands_t *commands)
     commands_t *head = commands;
 
     while (head) {
-        if (head->next && head->redirections == PIPE
+        if (head->next && head->operators == PIPE
                 && (!head->next->array[0] || !head->array[0])) {
             write(2, "Invalid null command.\n", 22);
             free_arrays_in_struct(commands);
