@@ -51,7 +51,7 @@ char **extract_clean_cmd(char **args, int start, int end)
     int j = 0;
 
     for (int i = start; i < end; i++) {
-        if (is_redirection(args[i])) {
+        if (is_redirection(args[i]) || check_op(args[i]) != NONE) {
             i++;
             continue;
         }

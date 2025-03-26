@@ -40,19 +40,53 @@ void free_arrays_in_struct(commands_t *commands)
     }
 }
 
-int invalid_input(commands_t *commands)
+static int has_pipe_with_null_command(commands_t *head)
 {
-    commands_t *head = commands;
-
-    while (head) {
-        if (head->next && head->operators == PIPE
-                && (!head->next->array[0] || !head->array[0])) {
+    for (commands_t *cmds = head; cmds; cmds = cmds->next) {
+        if (cmds->next &&
+                (cmds->operators == PIPE ||
+                cmds->operators == AND_IF ||
+                cmds->operators == OR_IF) &&
+            (!cmds->next->array[0] || !cmds->array[0])) {
             write(2, "Invalid null command.\n", 22);
-            free_arrays_in_struct(commands);
-            free_struct(commands);
             return 1;
         }
-        head = head->next;
+    }
+    return 0;
+}
+
+static int has_redirection_without_file(commands_t *head)
+{
+    for (commands_t *cmds = head; cmds;) {
+        if (cmds->redirections != REDIR_NONE && !cmds->redirect_file) {
+            write(2, "Missing name for redirect.\n", 27);
+            return 1;
+        }
+        cmds = cmds->next;
+    }
+    return 0;
+}
+
+/// Checks for redirection with no command before it (e.g., `> file`)
+static int has_redirection_without_command(commands_t *head)
+{
+    for (commands_t *cmds = head; cmds; cmds = cmds->next) {
+        if (!cmds->array[0] && cmds->redirections != REDIR_NONE) {
+            write(2, "Invalid null command.\n", 22);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+int invalid_input(commands_t *commands)
+{
+    if (has_pipe_with_null_command(commands) ||
+        has_redirection_without_file(commands) ||
+        has_redirection_without_command(commands)) {
+        free_arrays_in_struct(commands);
+        free_struct(commands);
+        return 1;
     }
     return 0;
 }

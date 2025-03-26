@@ -57,6 +57,12 @@ typedef struct commands_s {
 } commands_t;
 
 typedef struct {
+    char command[50];
+    int (*handle_the_builtin)(commands_t *commands,
+        env_variables_t env_variab);
+} builtin_commands_t;
+
+typedef struct {
     int start;
     int index;
     char **args;
@@ -65,12 +71,6 @@ typedef struct {
     redirections_t redir;
     char *file;
 } parse_ctx_t;
-
-typedef struct {
-    char command[50];
-    int (*handle_the_builtin)(commands_t *commands,
-        env_variables_t env_variab);
-} builtin_commands_t;
 
 
 /* ========================================================================= */
