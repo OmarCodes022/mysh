@@ -21,6 +21,12 @@
 #include <mystd.h>
 
 
+const builtin_commands_t bi_table[] = {
+    {"cd", &handle_cd},
+    {"setenv", &handle_setenv},
+    {"unsetenv", &handle_unsetenv}
+};
+
 int handle_exit(commands_t *commands, env_variables_t env_variab, int status)
 {
     int return_code;
@@ -52,11 +58,6 @@ int handle_builtins(commands_t *commands, env_variables_t env_variab,
     int *status)
 {
     int tmp[2];
-    builtin_commands_t bi_table[] = {
-        {"cd", &handle_cd},
-        {"setenv", &handle_setenv},
-        {"unsetenv", &handle_unsetenv}
-    };
 
     if (my_strcmp("exit", commands->array[0]) == 0)
         handle_exit(commands, env_variab, *status);

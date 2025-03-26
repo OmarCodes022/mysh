@@ -66,6 +66,11 @@ typedef struct {
 } builtin_commands_t;
 
 typedef struct {
+    redirections_t type;
+    void (*redir_func_t)(commands_t *commands, env_variables_t env_varibales);
+} redir_handler_t;
+
+typedef struct {
     int start;
     int index;
     char **args;

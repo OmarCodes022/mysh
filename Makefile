@@ -23,6 +23,7 @@ SOURCES = src/main.c														\
 			src/parse_input/linked_list/find_operator.c 					\
 			src/parse_input/linked_list/find_redirtion.c 					\
 			src/parse_input/linked_list/print_linked_list.c 				\
+			src/handle_redirections/handle_pipe.c 							\
 			src/handle_redirections/handle_redirections.c 					\
 
 all: $(LIB_FILE)
