@@ -19,6 +19,15 @@
 #include <myint.h>
 #include <string.h>
 
+void clean_child_when_error(commands_t *cmd, env_variables_t env_variabs)
+{
+    free(*env_variabs.HOME);
+    free(*env_variabs.OLDPWD);
+    free_array(*env_variabs.env);
+    free_arrays_in_struct(cmd);
+    free_struct(cmd);
+}
+
 void free_struct(commands_t *commands)
 {
     commands_t *tmp;
@@ -36,6 +45,7 @@ void free_arrays_in_struct(commands_t *commands)
 
     while (head) {
         free_array(head->array);
+        free(head->redirect_file);
         head = head->next;
     }
 }

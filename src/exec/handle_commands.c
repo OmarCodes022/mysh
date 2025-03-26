@@ -95,24 +95,23 @@ static char *build_bin_path(char *command, char **env)
     return res;
 }
 
-void handle_command(char **arg, env_variables_t env_variabs)
+void handle_command(commands_t *cmd, env_variables_t env_variabs)
 {
     char *program;
     struct stat buffer;
 
-    if (my_strstr(arg[0], "/") == NULL)
-        program = build_bin_path(arg[0], *env_variabs.env);
+    if (my_strstr(cmd->array[0], "/") == NULL)
+        program = build_bin_path(cmd->array[0], *env_variabs.env);
     else
-        program = my_strdup(arg[0]);
-    execve(program, (arg), *env_variabs.env);
+        program = my_strdup(cmd->array[0]);
+    execve(program, (cmd->array), *env_variabs.env);
     if (stat(program, &buffer) == 0) {
-        write_to_stderr(arg[0]);
+        write_to_stderr(cmd->array[0]);
     } else {
-        write(2, arg[0], my_strlen(arg[0]));
+        write(2, cmd->array[0], my_strlen(cmd->array[0]));
         write(2, ": Command not found.\n", 21);
     }
     free(program);
-    free_array(arg);
-    free_array(*env_variabs.env);
+    clean_child_when_error(cmd, env_variabs);
     exit(1);
 }

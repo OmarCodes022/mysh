@@ -40,8 +40,9 @@ pid_t handle_child(commands_t *commands, env_variables_t env_variab)
 
     if (child != 0)
         return child;
-    redirect_streams(commands);
-    handle_command(commands->array, env_variab);
+    redirect_streams(commands, env_variab);
+    handle_file_redirections(commands, env_variab);
+    handle_command(commands, env_variab);
     return child;
 }
 
@@ -59,6 +60,7 @@ int my_exec(commands_t *commands, env_variables_t env_variab)
     child = handle_child(commands, env_variab);
     if (child != 0) {
         free_array(commands->array);
+        free(commands->redirect_file);
         restore_fds(tmp_in, tmp_out, commands);
         if (commands->next && commands->operators == PIPE)
             return status;

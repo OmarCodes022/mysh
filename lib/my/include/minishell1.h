@@ -109,7 +109,7 @@ int invalid_input(commands_t *commands);
 /* ========================================================================= */
 
 int my_exec(commands_t *commands, env_variables_t env_variab);
-void handle_command(char **array, env_variables_t env_variab);
+void handle_command(commands_t *cmd, env_variables_t env_variab);
 int handle_segv(int status);
 void write_to_stderr(char *command);
 
@@ -119,17 +119,18 @@ void write_to_stderr(char *command);
 /* ========================================================================= */
 
 void setup_pipes(commands_t *commands);
-void redirect_streams(commands_t *commands);
+void redirect_streams(commands_t *commands, env_variables_t env_variab);
 void restore_fds(int tmp_in, int tmp_out, commands_t *commands);
 void backup_fds(int *tmp_in, int *tmp_out, commands_t *commands);
-void handle_files_redirections(commands_t *commands);
+void handle_file_redirections(commands_t *cmd, env_variables_t env_variab);
 
 
 /* ========================================================================= */
 /*                               🧼 CLEANUP                                  */
 /* ========================================================================= */
 
+void free_arrays_in_struct(commands_t *commands);
 void free_struct(commands_t *commands);
-
+void clean_child_when_error(commands_t *cmd, env_variables_t env_variabs);
 
 #endif /* !MINISHELL1_H_ */

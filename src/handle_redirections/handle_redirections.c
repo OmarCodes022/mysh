@@ -20,6 +20,38 @@
 #include <string.h>
 
 
+// Handle basic input redirection: < file
+static void handle_input_redir(commands_t *cmd, env_variables_t env_variab)
+{
+    int fd = open(cmd->redirect_file, O_RDONLY);
+    if (fd < 0) {
+        perror(cmd->redirect_file);
+        clean_child_when_error(cmd, env_variab);
+        exit(1);
+        return;
+    }
+    dup2(fd, STDIN_FILENO);
+    close(fd);
+}
+
+// Handle basic output redirection: > file
+static void handle_output_redir(commands_t *cmd)
+{
+    int fd = open(cmd->redirect_file, O_WRONLY | O_CREAT | O_TRUNC, 0664);
+    if (fd < 0)
+        return;
+    dup2(fd, STDOUT_FILENO);
+    close(fd);
+}
+
+void handle_file_redirections(commands_t *cmd, env_variables_t env_variab)
+{
+    if (cmd->redirections == REDIR_IN)
+        handle_input_redir(cmd, env_variab);
+    else if (cmd->redirections == REDIR_OUT)
+        handle_output_redir(cmd);
+}
+
 void backup_fds(int *tmp_in, int *tmp_out, commands_t *commands)
 {
     if (commands->prev && commands->prev->operators == PIPE)
@@ -35,7 +67,7 @@ void setup_pipes(commands_t *commands)
     }
 }
 
-void redirect_streams(commands_t *commands)
+void redirect_streams(commands_t *commands, env_variables_t env_variab)
 {
     if (commands->prev && commands->prev->operators == PIPE) {
         dup2(commands->prev->fds[0], STDIN_FILENO);

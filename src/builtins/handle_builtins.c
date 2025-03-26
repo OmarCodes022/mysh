@@ -34,15 +34,16 @@ int handle_exit(commands_t *commands, env_variables_t env_variab, int status)
     free(*env_variab.OLDPWD);
     free_array(*env_variab.env);
     free_array(commands->array);
+    free(commands->redirect_file);
     free_struct(commands);
     exit(return_code);
 }
 
-void handle_bi_cmds_redirections(int *iofds, commands_t *commands)
+void handle_bi_cmds_redirections(int *iofds, commands_t *commands, env_variables_t env_variab)
 {
     backup_fds(iofds, iofds + 1, commands);
     setup_pipes(commands);
-    redirect_streams(commands);
+    redirect_streams(commands, env_variab);
 }
 
 int handle_builtins(commands_t *commands, env_variables_t env_variab,
@@ -60,7 +61,7 @@ int handle_builtins(commands_t *commands, env_variables_t env_variab,
     for (int i = 0; i <
         (sizeof(bi_table) / sizeof(bi_table[0])); i++) {
         if (my_strcmp(commands->array[0], bi_table[i].command) == 0) {
-            handle_bi_cmds_redirections(tmp, commands);
+            handle_bi_cmds_redirections(tmp, commands, env_variab);
             *status = bi_table[i].handle_the_builtin(commands, env_variab);
             free_array(commands->array);
             restore_fds(tmp[0], tmp[1], commands);
