@@ -39,7 +39,8 @@ int handle_exit(commands_t *commands, env_variables_t env_variab, int status)
     exit(return_code);
 }
 
-void handle_bi_cmds_redirections(int *iofds, commands_t *commands, env_variables_t env_variab)
+void handle_bi_cmds_redirections(int *iofds, commands_t *commands,
+    env_variables_t env_variab)
 {
     backup_fds(iofds, iofds + 1, commands);
     setup_pipes(commands);
