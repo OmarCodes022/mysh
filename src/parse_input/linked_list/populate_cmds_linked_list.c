@@ -27,8 +27,10 @@ commands_t *create_node(char **cmd)
 
     node->array = cmd;
     node->operators = NONE;
-    node->redirections = REDIR_NONE;
-    node->redirect_file = NULL;
+    node->input_redir = REDIR_NONE;
+    node->output_redir = REDIR_NONE;
+    node->input_file = NULL;
+    node->output_file = NULL;
     node->next = NULL;
     node->prev = NULL;
     return node;
@@ -67,28 +69,54 @@ static void push_cmd(parse_ctx_t *ctx, int end)
     char **cmd = extract_clean_cmd(ctx->args, ctx->start, end);
     commands_t *node = create_node(cmd);
 
-    node->redirections = ctx->redir;
-    node->redirect_file = my_strdup(ctx->file);
+    node->input_redir = ctx->redir_in;
+    node->output_redir = ctx->redir_out;
+    node->input_file = ctx->file_in ? my_strdup(ctx->file_in) : NULL;
+    node->output_file = ctx->file_out ? my_strdup(ctx->file_out) : NULL;
     add_to_list(&ctx->head, &ctx->curr, node);
+}
+
+static void set_input_redir(parse_ctx_t *ctx, redirections_t type,
+    char *target)
+{
+    ctx->redir_in = type;
+    if (!target || check_op(target) != NONE)
+        return;
+    ctx->file_in = my_strdup(target);
+    ctx->index++;
+}
+
+static void set_output_redir(parse_ctx_t *ctx, redirections_t type,
+    char *target)
+{
+    ctx->redir_out = type;
+    if (!target || check_op(target) != NONE)
+        return;
+    ctx->file_out = my_strdup(target);
+    ctx->index++;
 }
 
 static void set_redir_state(parse_ctx_t *ctx, char *symbol, char *target)
 {
-    ctx->redir = check_redir(symbol);
-    if (target && check_op(target) == NONE) {
-        ctx->file = my_strdup(target);
-        ctx->index++;
-    } else {
-        ctx->file = NULL;
-    }
+    redirections_t type = check_redir(symbol);
+
+    if (type == REDIR_IN || type == REDIR_HERE_DOC || type == REDIR_IN_DUP)
+        set_input_redir(ctx, type, target);
+    else
+        set_output_redir(ctx, type, target);
 }
 
 static void reset_redir_state(parse_ctx_t *ctx)
 {
-    ctx->redir = REDIR_NONE;
-    if (ctx->file) {
-        free(ctx->file);
-        ctx->file = NULL;
+    ctx->redir_in = REDIR_NONE;
+    ctx->redir_out = REDIR_NONE;
+    if (ctx->file_in) {
+        free(ctx->file_in);
+        ctx->file_in = NULL;
+    }
+    if (ctx->file_out) {
+        free(ctx->file_out);
+        ctx->file_out = NULL;
     }
 }
 
@@ -104,15 +132,18 @@ static void handle_operator(parse_ctx_t *ctx)
 
 commands_t *populate_cmds_linked_list(char **args)
 {
-    parse_ctx_t ctx = {0, 0, args, NULL, NULL, REDIR_NONE, NULL};
+    parse_ctx_t ctx =
+        {0, 0, args, NULL, NULL, REDIR_NONE, REDIR_NONE, NULL, NULL};
     int len = array_size(args);
 
     for (ctx.index = 0; ctx.index <= len; ctx.index++) {
-        if (is_redirection(args[ctx.index])) {
-            set_redir_state(&ctx, args[ctx.index], args[ctx.index + 1]);
+        if (is_redirection(ctx.args[ctx.index])) {
+            set_redir_state(&ctx, ctx.args[ctx.index],
+                ctx.args[ctx.index + 1]);
             continue;
         }
-        if (check_op(args[ctx.index]) != NONE || args[ctx.index] == NULL) {
+        if (check_op(ctx.args[ctx.index]) != NONE ||
+            ctx.args[ctx.index] == NULL) {
             handle_operator(&ctx);
         }
     }

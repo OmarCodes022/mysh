@@ -23,35 +23,37 @@
 // Handle basic input redirection: < file
 static void handle_input_redir(commands_t *cmd, env_variables_t env_variab)
 {
-    int fd = open(cmd->redirect_file, O_RDONLY);
+    int fd = open(cmd->input_file, O_RDONLY);
 
     if (fd < 0) {
-        perror(cmd->redirect_file);
+        perror(cmd->input_file);
         clean_child_when_error(cmd, env_variab);
         exit(1);
-        return;
     }
     dup2(fd, STDIN_FILENO);
     close(fd);
 }
 
 // Handle basic output redirection: > file
-static void handle_output_redir(commands_t *cmd)
+static void handle_output_redir(commands_t *cmd, env_variables_t env_variab)
 {
-    int fd = open(cmd->redirect_file, O_WRONLY | O_CREAT | O_TRUNC, 0664);
+    int fd = open(cmd->output_file, O_WRONLY | O_CREAT | O_TRUNC, 0664);
 
-    if (fd < 0)
-        return;
+    if (fd < 0) {
+        perror(cmd->output_file);
+        clean_child_when_error(cmd, env_variab);
+        exit(1);
+    }
     dup2(fd, STDOUT_FILENO);
     close(fd);
 }
 
 void handle_file_redirections(commands_t *cmd, env_variables_t env_variab)
 {
-    if (cmd->redirections == REDIR_IN)
+    if (cmd->input_redir != REDIR_NONE)
         handle_input_redir(cmd, env_variab);
-    else if (cmd->redirections == REDIR_OUT)
-        handle_output_redir(cmd);
+    if (cmd->output_redir != REDIR_NONE)
+        handle_output_redir(cmd, env_variab);
 }
 
 void backup_fds(int *tmp_in, int *tmp_out, commands_t *commands)

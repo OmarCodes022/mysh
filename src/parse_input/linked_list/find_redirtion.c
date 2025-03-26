@@ -60,3 +60,14 @@ bool is_redirection(char *arg)
 {
     return check_redir(arg) != REDIR_NONE;
 }
+
+bool is_input_redir(redirections_t type)
+{
+    return type == REDIR_IN || type == REDIR_HERE_DOC || type == REDIR_IN_DUP;
+}
+
+bool is_output_redir(redirections_t type)
+{
+    return type == REDIR_OUT || type == REDIR_APPEND || type == REDIR_OUT_FORCE
+        || type == REDIR_OUT_ERR || type == REDIR_HERE_STR;
+}

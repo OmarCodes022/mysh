@@ -45,7 +45,8 @@ void free_arrays_in_struct(commands_t *commands)
 
     while (head) {
         free_array(head->array);
-        free(head->redirect_file);
+        free(commands->input_file);
+        free(commands->output_file);
         head = head->next;
     }
 }
@@ -67,12 +68,12 @@ static int has_pipe_with_null_command(commands_t *head)
 
 static int has_redirection_without_file(commands_t *head)
 {
-    for (commands_t *cmds = head; cmds;) {
-        if (cmds->redirections != REDIR_NONE && !cmds->redirect_file) {
+    for (commands_t *cmds = head; cmds; cmds = cmds->next) {
+        if ((cmds->input_redir != REDIR_NONE && !cmds->input_file) ||
+            (cmds->output_redir != REDIR_NONE && !cmds->output_file)) {
             write(2, "Missing name for redirect.\n", 27);
             return 1;
         }
-        cmds = cmds->next;
     }
     return 0;
 }
@@ -81,7 +82,9 @@ static int has_redirection_without_file(commands_t *head)
 static int has_redirection_without_command(commands_t *head)
 {
     for (commands_t *cmds = head; cmds; cmds = cmds->next) {
-        if (!cmds->array[0] && cmds->redirections != REDIR_NONE) {
+        if (!cmds->array[0] &&
+            (cmds->input_redir != REDIR_NONE ||
+                cmds->output_redir != REDIR_NONE)) {
             write(2, "Invalid null command.\n", 22);
             return 1;
         }

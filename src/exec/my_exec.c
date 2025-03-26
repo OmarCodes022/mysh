@@ -34,6 +34,13 @@ int handle_segv(int status)
     }
 }
 
+void clean_parent(commands_t *commands)
+{
+    free_array(commands->array);
+    free(commands->input_file);
+    free(commands->output_file);
+}
+
 pid_t handle_child(commands_t *commands, env_variables_t env_variab)
 {
     pid_t child = fork();
@@ -59,8 +66,7 @@ int my_exec(commands_t *commands, env_variables_t env_variab)
     setup_pipes(commands);
     child = handle_child(commands, env_variab);
     if (child != 0) {
-        free_array(commands->array);
-        free(commands->redirect_file);
+        clean_parent(commands);
         restore_fds(tmp_in, tmp_out, commands);
         if (commands->next && commands->operators == PIPE)
             return status;

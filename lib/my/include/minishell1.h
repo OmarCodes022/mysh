@@ -50,8 +50,10 @@ typedef struct commands_s {
     char **array;
     int fds[2];
     operators_t operators;
-    redirections_t redirections;
-    char *redirect_file;
+    redirections_t input_redir;
+    redirections_t output_redir;
+    char *input_file;
+    char *output_file;
     struct commands_s *next;
     struct commands_s *prev;
 } commands_t;
@@ -68,8 +70,10 @@ typedef struct {
     char **args;
     commands_t *head;
     commands_t *curr;
-    redirections_t redir;
-    char *file;
+    redirections_t redir_in;
+    redirections_t redir_out;
+    char *file_in;
+    char *file_out;
 } parse_ctx_t;
 
 
@@ -100,8 +104,11 @@ commands_t *populate_cmds_linked_list(char **args_array);
 redirections_t check_redir(const char *redir);
 bool redirection_requires_file(redirections_t type);
 bool is_redirection(char *arg);
+bool is_input_redir(redirections_t type);
+bool is_output_redir(redirections_t type);
 operators_t check_op(const char *redir);
 int invalid_input(commands_t *commands);
+void display_cmd_list(commands_t *head);
 
 
 /* ========================================================================= */
