@@ -79,6 +79,10 @@ static void push_cmd(parse_ctx_t *ctx, int end)
 static void set_input_redir(parse_ctx_t *ctx, redirections_t type,
     char *target)
 {
+    if (ctx->redir_in != REDIR_NONE) {
+        ctx->redir_in = REDIR_ERR;
+        return;
+    }
     ctx->redir_in = type;
     if (!target || check_op(target) != NONE)
         return;
@@ -89,6 +93,10 @@ static void set_input_redir(parse_ctx_t *ctx, redirections_t type,
 static void set_output_redir(parse_ctx_t *ctx, redirections_t type,
     char *target)
 {
+    if (ctx->redir_out != REDIR_NONE) {
+        ctx->redir_out = REDIR_ERR;
+        return;
+    }
     ctx->redir_out = type;
     if (!target || check_op(target) != NONE)
         return;

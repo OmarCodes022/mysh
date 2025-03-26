@@ -34,6 +34,7 @@ typedef enum {
     REDIR_OUT_ERR,   // >&
     REDIR_IN_DUP,    // <&
     REDIR_HERE_STR,  // <<< (heredoc string input)
+    REDIR_ERR,       // If Ambiguous input (echo hello > out1 > out2)
 } redirections_t;
 
 typedef struct {

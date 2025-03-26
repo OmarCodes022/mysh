@@ -92,11 +92,28 @@ static int has_redirection_without_command(commands_t *head)
     return 0;
 }
 
+/// Checks for ambiguous redirections (e.g., multiple inputs or outputs)
+static int has_ambiguous_redirection(commands_t *head)
+{
+    for (commands_t *cmd = head; cmd; cmd = cmd->next) {
+        if (cmd->input_redir == REDIR_ERR) {
+            write(2, "Ambiguous input redirect.\n", 26);
+            return 1;
+        }
+        if (cmd->output_redir == REDIR_ERR) {
+            write(2, "Ambiguous output redirect.\n", 26);
+            return 1;
+        }
+    }
+    return 0;
+}
+
 int invalid_input(commands_t *commands)
 {
     if (has_pipe_with_null_command(commands) ||
         has_redirection_without_file(commands) ||
-        has_redirection_without_command(commands)) {
+        has_redirection_without_command(commands) ||
+        has_ambiguous_redirection(commands)) {
         free_arrays_in_struct(commands);
         free_struct(commands);
         return 1;

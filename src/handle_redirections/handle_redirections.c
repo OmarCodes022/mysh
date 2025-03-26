@@ -26,7 +26,7 @@ static void handle_input_redir(commands_t *cmd, env_variables_t env_variab)
     int fd = open(cmd->input_file, O_RDONLY);
 
     if (fd < 0) {
-        perror(cmd->input_file);
+        write_to_stderr(cmd->input_file);
         clean_child_when_error(cmd, env_variab);
         exit(1);
     }
@@ -40,7 +40,7 @@ static void handle_output_redir(commands_t *cmd, env_variables_t env_variab)
     int fd = open(cmd->output_file, O_WRONLY | O_CREAT | O_TRUNC, 0664);
 
     if (fd < 0) {
-        perror(cmd->output_file);
+        write_to_stderr(cmd->output_file);
         clean_child_when_error(cmd, env_variab);
         exit(1);
     }
