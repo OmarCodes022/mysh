@@ -136,6 +136,8 @@ void redirect_streams(commands_t *commands, env_variables_t env_variab);
 void restore_fds(int tmp_in, int tmp_out, commands_t *commands);
 void backup_fds(int *tmp_in, int *tmp_out, commands_t *commands);
 void handle_file_redirections(commands_t *cmd, env_variables_t env_variab);
+static void handle_output_redir(commands_t *cmd, env_variables_t env_variab);
+static void handle_append_redir(commands_t *cmd, env_variables_t env_variab);
 
 
 /* ========================================================================= */
