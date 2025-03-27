@@ -63,11 +63,11 @@ env_variables_t update_env_variables_struct(env_variables_t env_variab,
 
     free(curr);
     handle_builtins(tmp, env_variab, &temp);
-    free_struct(tmp);
+    free_nodes_linked_list(tmp);
     args = build_setenv_args("OLDPWD", old_pwd);
     tmp = creat_tmp_node(args);
     handle_builtins(tmp, env_variab, &temp);
-    free_struct(tmp);
+    free_nodes_linked_list(tmp);
     if (*env_variab.OLDPWD)
         free(*env_variab.OLDPWD);
     *env_variab.OLDPWD = old_pwd ? my_strdup(old_pwd) : NULL;

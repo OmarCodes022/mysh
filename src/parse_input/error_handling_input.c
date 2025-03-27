@@ -24,11 +24,11 @@ void clean_child_when_error(commands_t *cmd, env_variables_t env_variabs)
     free(*env_variabs.HOME);
     free(*env_variabs.OLDPWD);
     free_array(*env_variabs.env);
-    free_arrays_in_struct(cmd);
-    free_struct(cmd);
+    free_nodes_content(cmd);
+    free_nodes_linked_list(cmd);
 }
 
-void free_struct(commands_t *commands)
+void free_nodes_linked_list(commands_t *commands)
 {
     commands_t *tmp;
 
@@ -39,14 +39,17 @@ void free_struct(commands_t *commands)
     }
 }
 
-void free_arrays_in_struct(commands_t *commands)
+void free_nodes_content(commands_t *commands)
 {
     commands_t *head = commands;
 
     while (head) {
         free_array(head->array);
+        head->array = NULL;
         free(commands->input_file);
+        commands->input_file = NULL;
         free(commands->output_file);
+        commands->output_file = NULL;
         head = head->next;
     }
 }
@@ -114,8 +117,8 @@ int invalid_input(commands_t *commands)
         has_redirection_without_file(commands) ||
         has_redirection_without_command(commands) ||
         has_ambiguous_redirection(commands)) {
-        free_arrays_in_struct(commands);
-        free_struct(commands);
+        free_nodes_content(commands);
+        free_nodes_linked_list(commands);
         return 1;
     }
     return 0;

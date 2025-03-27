@@ -40,6 +40,6 @@ int handle_input(char **args, env_variables_t env_variab)
         status = my_exec(head, env_variab);
         head = head->next;
     }
-    free_struct(commands);
+    free_nodes_linked_list(commands);
     return status;
 }

@@ -144,8 +144,8 @@ static void handle_append_redir(commands_t *cmd, env_variables_t env_variab);
 /*                               🧼 CLEANUP                                  */
 /* ========================================================================= */
 
-void free_arrays_in_struct(commands_t *commands);
-void free_struct(commands_t *commands);
+void free_nodes_content(commands_t *commands);
+void free_nodes_linked_list(commands_t *commands);
 void clean_child_when_error(commands_t *cmd, env_variables_t env_variabs);
 
 #endif /* !MINISHELL1_H_ */

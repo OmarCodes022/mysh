@@ -39,10 +39,8 @@ int handle_exit(commands_t *commands, env_variables_t env_variab, int status)
     free(*env_variab.HOME);
     free(*env_variab.OLDPWD);
     free_array(*env_variab.env);
-    free_array(commands->array);
-    free(commands->input_file);
-    free(commands->output_file);
-    free_struct(commands);
+    free_nodes_content(commands);
+    free_nodes_linked_list(commands);
     exit(return_code);
 }
 
