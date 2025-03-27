@@ -47,6 +47,7 @@ pid_t handle_child(commands_t *commands, env_variables_t env_variab)
 
     if (child != 0)
         return child;
+    semi_coulmn(commands, env_variab);
     redirect_streams(commands, env_variab);
     handle_file_redirections(commands, env_variab);
     handle_command(commands, env_variab);

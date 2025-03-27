@@ -151,6 +151,7 @@ void backup_fds(int *tmp_in, int *tmp_out, commands_t *commands);
 void setup_pipes(commands_t *commands);
 void redirect_streams(commands_t *commands, env_variables_t env_variab);
 void restore_fds(int tmp_in, int tmp_out, commands_t *commands);
+void semi_coulmn(commands_t *commands, env_variables_t env_variab);
 
 // ---- Redirection handling functions
 void handle_file_redirections(commands_t *cmd, env_variables_t env_variab);
