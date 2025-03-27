@@ -30,11 +30,12 @@ void show_path(void)
     free(cur_path);
 }
 
-void control_d(env_variables_t env_variab)
+void control_d(env_variables_t env_variab, char *buff)
 {
     free(*env_variab.HOME);
     free(*env_variab.OLDPWD);
     free_array(*env_variab.env);
+    free(buff);
     if (!isatty(STDIN_FILENO))
         return;
     write(1, "\n", 1);
@@ -55,7 +56,7 @@ int handle_user_input(int ac, char **av, env_variables_t env_variab)
         show_path();
         status = getline(&buff, &len, stdin);
     }
-    control_d(env_variab);
+    control_d(env_variab, buff);
     return exec_status;
 }
 
