@@ -104,16 +104,6 @@ static void set_output_redir(parse_ctx_t *ctx, redirections_t type,
     ctx->index++;
 }
 
-static void set_redir_state(parse_ctx_t *ctx, char *symbol, char *target)
-{
-    redirections_t type = check_redir(symbol);
-
-    if (type == REDIR_IN || type == REDIR_HERE_DOC || type == REDIR_IN_DUP)
-        set_input_redir(ctx, type, target);
-    else
-        set_output_redir(ctx, type, target);
-}
-
 static void reset_redir_state(parse_ctx_t *ctx)
 {
     ctx->redir_in = REDIR_NONE;
@@ -136,6 +126,16 @@ static void handle_operator(parse_ctx_t *ctx)
     ctx->curr->operators = check_op(ctx->args[ctx->index]);
     reset_redir_state(ctx);
     ctx->start = ctx->index + 1;
+}
+
+static void set_redir_state(parse_ctx_t *ctx, char *symbol, char *target)
+{
+    redirections_t type = check_redir(symbol);
+
+    if (type == REDIR_IN || type == REDIR_HERE_DOC || type == REDIR_IN_DUP)
+        set_input_redir(ctx, type, target);
+    else
+        set_output_redir(ctx, type, target);
 }
 
 commands_t *populate_cmds_linked_list(char **args)

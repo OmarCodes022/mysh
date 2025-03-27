@@ -19,17 +19,25 @@
 #include <string.h>
 
 
-static char *get_curr_path(void)
-{
-    return getcwd(NULL, 0);
-}
-
 void show_path(void)
 {
-    char *cur_path = get_curr_path();
+    char *cur_path;
 
+    if (!isatty(STDIN_FILENO))
+        return;
+    cur_path = getcwd(NULL, 0);
     my_printf("\033[1;38;5;93m%s\033[0m \033[1;38;5;226m$>\033[0m ", cur_path);
     free(cur_path);
+}
+
+void control_d(env_variables_t env_variab)
+{
+    free(*env_variab.HOME);
+    free(*env_variab.OLDPWD);
+    free_array(*env_variab.env);
+    if (!isatty(STDIN_FILENO))
+        return;
+    write(1, "\n", 1);
 }
 
 int handle_user_input(int ac, char **av, env_variables_t env_variab)
@@ -47,24 +55,7 @@ int handle_user_input(int ac, char **av, env_variables_t env_variab)
         show_path();
         status = getline(&buff, &len, stdin);
     }
-    write(1, "\n", 1);
-    return exec_status;
-}
-
-int handle_std_input(int ac, char **av, env_variables_t env_variab)
-{
-    char *buff = NULL;
-    size_t len;
-    int status;
-    int exec_status;
-    int *fds;
-
-    status = getline(&buff, &len, stdin);
-    for (int i = 0; status >= 0; i++) {
-        buff[(status) - 1] = '\0';
-        exec_status = handle_input(&buff, env_variab);
-        status = getline(&buff, &len, stdin);
-    }
+    control_d(env_variab);
     return exec_status;
 }
 
@@ -84,7 +75,5 @@ int main(int ac, char **av, char **env)
     env_variab.env = &env_m;
     env_variab.HOME = &home_value;
     env_variab.OLDPWD = &oldpwd_value;
-    if (!isatty(STDIN_FILENO))
-        return handle_std_input(ac, av, env_variab);
     return handle_user_input(ac, av, env_variab);
 }
