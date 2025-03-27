@@ -12,10 +12,10 @@ bin_name = mysh
 SOURCES = src/main.c														\
 			src/exec/my_exec.c												\
 			src/exec/handle_commands.c 										\
-			src/builtins/handle_builtins.c 									\
-			src/builtins/builtin_cd.c 										\
-			src/builtins/setenv.c 											\
-			src/builtins/unsetenv.c 										\
+			src/exec/builtins/handle_builtins.c 							\
+			src/exec/builtins/builtin_cd.c 									\
+			src/exec/builtins/setenv.c 										\
+			src/exec/builtins/unsetenv.c 									\
 			src/parse_input/handle_input.c 									\
 			src/parse_input/error_handling_input.c 							\
 			src/parse_input/split_input.c 									\
@@ -23,8 +23,10 @@ SOURCES = src/main.c														\
 			src/parse_input/linked_list/find_operator.c 					\
 			src/parse_input/linked_list/find_redirtion.c 					\
 			src/parse_input/linked_list/print_linked_list.c 				\
-			src/handle_redirections/handle_pipe.c 							\
-			src/handle_redirections/handle_redirections.c 					\
+			src/handle_streams/handle_pipe.c 								\
+			src/handle_streams/handle_redirections/handle_redirections.c 	\
+			src/handle_streams/handle_redirections/input_redir.c 			\
+			src/handle_streams/handle_redirections/output_redir.c 			\
 
 all: $(LIB_FILE)
 

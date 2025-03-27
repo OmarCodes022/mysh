@@ -15,7 +15,7 @@
 #include <mystring.h>
 #include <myio.h>
 #include <sys/stat.h>
-#include <minishell1.h>
+#include <mysh.h>
 #include <string.h>
 
 

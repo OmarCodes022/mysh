@@ -2,7 +2,7 @@
 ** EPITECH PROJECT, 2025
 ** minishell1.h
 ** File description:
-** header file for minishell1
+** Header file for mysh
 */
 
 #ifndef MINISHELL1_H_
@@ -10,12 +10,18 @@
     #define _GNU_SOURCE
     #include <stdbool.h>
 
+/* ========================================================================= */
+/*                               🧱 STRUCTURES                               */
+/* ========================================================================= */
+
+// ---- Environment variables structure
 typedef struct {
     char **HOME;
     char **OLDPWD;
     char ***env;
 } env_variables_t;
 
+// ---- Operators (|, &&, ||, ;)
 typedef enum {
     NONE,            // none
     PIPE,            // |
@@ -24,6 +30,7 @@ typedef enum {
     SEMI_COLUMN,     // ;
 } operators_t;
 
+// ---- Redirection types
 typedef enum {
     REDIR_NONE,      // No redirection
     REDIR_OUT,       // >
@@ -37,16 +44,35 @@ typedef enum {
     REDIR_ERR,       // If Ambiguous input (echo hello > out1 > out2)
 } redirections_t;
 
+// ---- Operator mapping
 typedef struct {
     const char *symbol;
     operators_t type;
 } operators_map_t;
 
+// ---- Redirection mapping
 typedef struct {
     const char *symbol;
     redirections_t type;
 } redir_entry_t;
 
+typedef struct commands_s commands_t;
+
+// ---- Builtin function map
+typedef struct {
+    char command[50];
+    int (*handle_the_builtin)(commands_t *commands,
+        env_variables_t env_variab);
+} builtin_commands_t;
+
+// ---- Redirection handler mapping
+typedef struct {
+    redirections_t type;
+    void (*redir_func_t)(commands_t *commands,
+        env_variables_t env_varibales);
+} redir_handler_t;
+
+// ---- Main command structure (linked list node)
 typedef struct commands_s {
     char **array;
     int fds[2];
@@ -59,17 +85,7 @@ typedef struct commands_s {
     struct commands_s *prev;
 } commands_t;
 
-typedef struct {
-    char command[50];
-    int (*handle_the_builtin)(commands_t *commands,
-        env_variables_t env_variab);
-} builtin_commands_t;
-
-typedef struct {
-    redirections_t type;
-    void (*redir_func_t)(commands_t *commands, env_variables_t env_varibales);
-} redir_handler_t;
-
+// ---- Command parsing context
 typedef struct {
     int start;
     int index;
@@ -82,18 +98,16 @@ typedef struct {
     char *file_out;
 } parse_ctx_t;
 
-
 /* ========================================================================= */
-/*                              🔧 ENVIRONMENT                               */
+/*                             🔠 ENVIRONMENT                                */
 /* ========================================================================= */
 
 char *parse_env(char *variable, char **env);
 int handle_setenv(commands_t *commands, env_variables_t env_variab);
 int handle_unsetenv(commands_t *commands, env_variables_t env_variab);
 
-
 /* ========================================================================= */
-/*                             📁 BUILT-IN COMMANDS                          */
+/*                             🏠 BUILTINS                                   */
 /* ========================================================================= */
 
 int handle_builtins(commands_t *commands,
@@ -101,24 +115,27 @@ int handle_builtins(commands_t *commands,
 int handle_cd(commands_t *commands, env_variables_t env_variab);
 
 /* ========================================================================= */
-/*                             🧠 INPUT & PARSING                            */
+/*                             📥 INPUT / PARSING                            */
 /* ========================================================================= */
 
 int handle_input(char **args, env_variables_t env_variab);
 char **tokenize_input(char **args);
 commands_t *populate_cmds_linked_list(char **args_array);
+
+// ---- Redirection / Operator analysis
+operators_t check_op(const char *redir);
 redirections_t check_redir(const char *redir);
-bool redirection_requires_file(redirections_t type);
 bool is_redirection(char *arg);
+bool redirection_requires_file(redirections_t type);
 bool is_input_redir(redirections_t type);
 bool is_output_redir(redirections_t type);
-operators_t check_op(const char *redir);
+
+// ---- Validation & Debugging
 int invalid_input(commands_t *commands);
 void display_cmd_list(commands_t *head);
 
-
 /* ========================================================================= */
-/*                            🚀 EXECUTION FLOW                              */
+/*                           🚀 EXECUTION FLOW                               */
 /* ========================================================================= */
 
 int my_exec(commands_t *commands, env_variables_t env_variab);
@@ -126,26 +143,28 @@ void handle_command(commands_t *cmd, env_variables_t env_variab);
 int handle_segv(int status);
 void write_to_stderr(char *command);
 
-
 /* ========================================================================= */
-/*                            🔄 REDIRECTION / PIPES                         */
+/*                       🔄 REDIRECTION / PIPE HANDLING                      */
 /* ========================================================================= */
 
+void backup_fds(int *tmp_in, int *tmp_out, commands_t *commands);
 void setup_pipes(commands_t *commands);
 void redirect_streams(commands_t *commands, env_variables_t env_variab);
 void restore_fds(int tmp_in, int tmp_out, commands_t *commands);
-void backup_fds(int *tmp_in, int *tmp_out, commands_t *commands);
+
+// ---- Redirection handling functions
 void handle_file_redirections(commands_t *cmd, env_variables_t env_variab);
-static void handle_output_redir(commands_t *cmd, env_variables_t env_variab);
-static void handle_append_redir(commands_t *cmd, env_variables_t env_variab);
-
+void handle_input_redir(commands_t *cmd, env_variables_t env_variab);
+void handle_output_redir(commands_t *cmd, env_variables_t env_variab);
+void handle_append_redir(commands_t *cmd, env_variables_t env_variab);
+void handle_heredoc_redir(commands_t *cmd, env_variables_t env_variab);
 
 /* ========================================================================= */
-/*                               🧼 CLEANUP                                  */
+/*                                🧼 CLEANUP                                 */
 /* ========================================================================= */
 
+void clean_child_when_error(commands_t *cmd, env_variables_t env_variabs);
 void free_nodes_content(commands_t *commands);
 void free_nodes_linked_list(commands_t *commands);
-void clean_child_when_error(commands_t *cmd, env_variables_t env_variabs);
 
 #endif /* !MINISHELL1_H_ */
