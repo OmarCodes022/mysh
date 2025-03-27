@@ -22,6 +22,7 @@
 static const redir_handler_t output_redir_handlers[] = {
     {REDIR_OUT, handle_output_redir},
     {REDIR_APPEND, handle_append_redir},
+    {REDIR_OUT_FORCE, handle_append_redir},
     {REDIR_NONE, NULL}
 };
 

@@ -155,10 +155,12 @@ void semi_coulmn(commands_t *commands, env_variables_t env_variab);
 
 // ---- Redirection handling functions
 void handle_file_redirections(commands_t *cmd, env_variables_t env_variab);
+
 void handle_input_redir(commands_t *cmd, env_variables_t env_variab);
+void handle_heredoc_redir(commands_t *cmd, env_variables_t env_variab);
+
 void handle_output_redir(commands_t *cmd, env_variables_t env_variab);
 void handle_append_redir(commands_t *cmd, env_variables_t env_variab);
-void handle_heredoc_redir(commands_t *cmd, env_variables_t env_variab);
 
 /* ========================================================================= */
 /*                                🧼 CLEANUP                                 */
