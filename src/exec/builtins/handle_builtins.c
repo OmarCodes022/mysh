@@ -31,6 +31,8 @@ int handle_exit(commands_t *commands, env_variables_t env_variab, int status)
 {
     int return_code;
 
+    if (commands->next && commands->operators == PIPE)
+        return 1;
     if (commands->array[1] != NULL) {
         return_code = my_getnbr(commands->array[1]);
     } else {
@@ -57,8 +59,13 @@ int handle_builtins(commands_t *commands, env_variables_t env_variab,
 {
     int tmp[2];
 
-    if (my_strcmp("exit", commands->array[0]) == 0)
+    if (my_strcmp("exit", commands->array[0]) == 0) {
+        handle_bi_cmds_redirections(tmp, commands, env_variab);
         handle_exit(commands, env_variab, *status);
+        free_array(commands->array);
+        restore_fds(tmp[0], tmp[1], commands);
+        return 1;
+    }
     for (int i = 0; i <
         (sizeof(bi_table) / sizeof(bi_table[0])); i++) {
         if (my_strcmp(commands->array[0], bi_table[i].command) == 0) {

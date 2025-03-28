@@ -80,7 +80,7 @@ int handle_cd(commands_t *commands, env_variables_t env_variab)
     char *prev_pwd = NULL;
     char *target_dir = NULL;
 
-    if (commands->next)
+    if (commands->next && commands->operators == PIPE)
         return 0;
     prev_pwd = getcwd(NULL, 0);
     if (commands->array[1] == NULL || commands->array[1][0] == '~') {
