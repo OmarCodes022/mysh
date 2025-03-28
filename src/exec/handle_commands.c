@@ -86,4 +86,3 @@ void handle_command(commands_t *cmd, env_variables_t env_variabs)
     clean_child_when_error(cmd, env_variabs);
     exit(1);
 }
-
