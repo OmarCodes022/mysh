@@ -99,12 +99,21 @@ static int has_redirection_without_command(commands_t *head)
 static int has_ambiguous_redirection(commands_t *head)
 {
     for (commands_t *cmd = head; cmd; cmd = cmd->next) {
+        if (cmd->output_redir != REDIR_NONE && cmd->operators == PIPE) {
+            write(2, "Ambiguous output redirect.\n", 27);
+            return 1;
+        }
+        if ((cmd->input_redir != REDIR_NONE &&
+            cmd->input_redir != REDIR_HERE_DOC) && cmd->operators == PIPE) {
+            write(2, "Ambiguous input redirect.\n", 26);
+            return 1;
+        }
         if (cmd->input_redir == REDIR_ERR) {
             write(2, "Ambiguous input redirect.\n", 26);
             return 1;
         }
         if (cmd->output_redir == REDIR_ERR) {
-            write(2, "Ambiguous output redirect.\n", 26);
+            write(2, "Ambiguous output redirect.\n", 27);
             return 1;
         }
     }
