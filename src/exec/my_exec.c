@@ -41,13 +41,16 @@ void clean_parent(commands_t *commands)
     free(commands->output_file);
 }
 
-pid_t handle_child(commands_t *commands, env_variables_t env_variab)
+pid_t handle_child(commands_t *commands,
+    env_variables_t env_variab, int status)
 {
     pid_t child = fork();
 
     if (child != 0)
         return child;
     semi_coulmn(commands, env_variab);
+    handle_and_if(commands, env_variab, status);
+    handle_or_if(commands, env_variab, status);
     redirect_streams(commands, env_variab);
     handle_file_redirections(commands, env_variab);
     handle_command(commands, env_variab);
@@ -65,7 +68,7 @@ int my_exec(commands_t *commands, env_variables_t env_variab)
         return status;
     backup_fds(&tmp_in, &tmp_out, commands);
     setup_pipes(commands);
-    child = handle_child(commands, env_variab);
+    child = handle_child(commands, env_variab, status);
     if (child != 0) {
         clean_parent(commands);
         restore_fds(tmp_in, tmp_out, commands);

@@ -20,30 +20,12 @@
 #include <string.h>
 
 
-void semi_coulmn(commands_t *commands, env_variables_t env_variab)
-{
-    if ((commands->prev && commands->prev->operators == SEMI_COLUMN) ||
-        (commands->operators == SEMI_COLUMN)) {
-        if (!commands->array[0]) {
-            clean_child_when_error(commands, env_variab);
-            exit(1);
-        }
-    }
-}
-
 void backup_fds(int *tmp_in, int *tmp_out, commands_t *commands)
 {
     if (commands->prev && commands->prev->operators == PIPE)
         *tmp_in = dup(STDIN_FILENO);
     if (commands->next && commands->operators == PIPE)
         *tmp_out = dup(STDOUT_FILENO);
-}
-
-void setup_pipes(commands_t *commands)
-{
-    if (commands->next && commands->operators == PIPE) {
-        pipe(commands->fds);
-    }
 }
 
 void redirect_streams(commands_t *commands, env_variables_t env_variab)

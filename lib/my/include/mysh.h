@@ -151,9 +151,15 @@ void write_to_stderr(char *command);
 /* ========================================================================= */
 
 void backup_fds(int *tmp_in, int *tmp_out, commands_t *commands);
-void setup_pipes(commands_t *commands);
 void redirect_streams(commands_t *commands, env_variables_t env_variab);
 void restore_fds(int tmp_in, int tmp_out, commands_t *commands);
+
+// ---- Operator handling functions
+void setup_pipes(commands_t *commands);
+void handle_and_if(commands_t *commands,
+    env_variables_t env_variab, int status);
+void handle_or_if(commands_t *commands,
+    env_variables_t env_variab, int status);
 void semi_coulmn(commands_t *commands, env_variables_t env_variab);
 
 // ---- Redirection handling functions

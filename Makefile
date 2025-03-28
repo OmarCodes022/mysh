@@ -25,7 +25,8 @@ SOURCES = src/main.c														\
 			src/parse_input/linked_list/find_operator.c 					\
 			src/parse_input/linked_list/find_redirtion.c 					\
 			src/parse_input/linked_list/print_linked_list.c 				\
-			src/handle_streams/handle_pipe.c 								\
+			src/handle_streams/handle_operators.c 							\
+			src/handle_streams/redir_streams.c 								\
 			src/handle_streams/handle_redirections/handle_redirections.c 	\
 			src/handle_streams/handle_redirections/input_redir.c 			\
 			src/handle_streams/handle_redirections/output_redir.c 			\
