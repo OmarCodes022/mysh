@@ -55,6 +55,8 @@ int helper_function_unsetenv(char **arg, env_variables_t env_variab, int y)
 
 int handle_unsetenv(commands_t *commands, env_variables_t env_variab)
 {
+    if (commands->next && commands->operators == PIPE)
+        return 0;
     if (!commands->array[1]) {
         write(2, "unsetenv: Too few arguments.\n", 29);
         return 84;
