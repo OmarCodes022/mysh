@@ -50,7 +50,7 @@ void coulour_commands(char **args, char ***target)
     char **new_array;
 
     if (args && args[0] &&
-        (strcmp(args[0], "grep") == 0 || strcmp(args[0], "ls") == 0)) {
+        (my_strcmp(args[0], "grep") == 0 || my_strcmp(args[0], "ls") == 0)) {
         new_array = append_color_flag(args);
         free_array(*target);
         *target = new_array;
