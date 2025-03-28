@@ -67,6 +67,8 @@ static void process_string(char **new_args, int *index, char *token)
     }
 }
 
+/// Calculates the total number of tokens required after splitting operators.
+/// This is used to allocate the correct amount of memory for the result.
 static int count_new_size(char **args_array)
 {
     int count = 0;
@@ -103,7 +105,16 @@ static char **split_special_chars(char **args_array)
     return new_args;
 }
 
-//display_list(args_array);
+/// Tokenizes the raw input string into a cleaned, structured array of strings:
+/// - Splits on whitespace and tabs.
+/// - Separates special operators like `>>`, `&&`, `|`, etc. into tokens.
+/// - Handles combined cases like `ls>>file` or `echo hi&&ls`.
+///
+/// @param args Pointer to a string pointer containing the raw input line.
+///        This string will be freed inside this function.
+/// @return A null-terminated array of cleaned and split tokens.
+/// DEBUG:
+/// display_list(args_array);
 char **tokenize_input(char **args)
 {
     char **args_array = my_str_to_word_array_new(*args, " \t");

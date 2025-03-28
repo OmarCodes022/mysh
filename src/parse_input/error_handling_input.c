@@ -54,6 +54,8 @@ void free_nodes_content(commands_t *commands)
     }
 }
 
+/// Detects pipes (|, &&, ||) with a missing command before or after.
+/// Example: `| ls`, `ls ||`, or `ls | | grep`
 static int has_pipe_with_null_command(commands_t *head)
 {
     for (commands_t *cmds = head; cmds; cmds = cmds->next) {
@@ -69,6 +71,8 @@ static int has_pipe_with_null_command(commands_t *head)
     return 0;
 }
 
+/// Detects redirection operators (e.g. `<`, `>`) that are missing a filename.
+/// Example: `ls >` or `cat <`
 static int has_redirection_without_file(commands_t *head)
 {
     for (commands_t *cmds = head; cmds; cmds = cmds->next) {
@@ -81,7 +85,8 @@ static int has_redirection_without_file(commands_t *head)
     return 0;
 }
 
-/// Checks for redirection with no command before it (e.g., `> file`)
+/// Detects cases where a redirection is used but no command is specified.
+/// Example: `> file` or `< input.txt` with no actual command.
 static int has_redirection_without_command(commands_t *head)
 {
     for (commands_t *cmds = head; cmds; cmds = cmds->next) {
@@ -95,7 +100,10 @@ static int has_redirection_without_command(commands_t *head)
     return 0;
 }
 
-/// Checks for ambiguous redirections (e.g., multiple inputs or outputs)
+/// Detects ambiguous redirection scenarios:
+/// - Mixing pipes with redirection (e.g. `cat < input | grep`)
+/// - Duplicate redirections on the same side (e.g. `echo hi > file1 > file2`)
+/// - Internally marked errors (REDIR_ERR)
 static int has_ambiguous_redirection(commands_t *head)
 {
     for (commands_t *cmd = head; cmd; cmd = cmd->next) {

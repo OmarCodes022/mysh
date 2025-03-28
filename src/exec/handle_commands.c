@@ -33,6 +33,30 @@ void write_to_stderr(char *command)
     write(2, ".\n", 2);
 }
 
+char **append_color_flag(char **args)
+{
+    int count = array_size(args);
+    char **new_args = malloc(sizeof(char *) * (count + 2));
+
+    for (int i = 0; i < count; i++)
+        new_args[i] = my_strdup(args[i]);
+    new_args[count] = my_strdup("--color=auto");
+    new_args[count + 1] = NULL;
+    return new_args;
+}
+
+void coulour_commands(char **args, char ***target)
+{
+    char **new_array;
+
+    if (args && args[0] &&
+        (strcmp(args[0], "grep") == 0 || strcmp(args[0], "ls") == 0)) {
+        new_array = append_color_flag(args);
+        free_array(*target);
+        *target = new_array;
+    }
+}
+
 void handle_command(commands_t *cmd, env_variables_t env_variabs)
 {
     char *program;
@@ -42,6 +66,7 @@ void handle_command(commands_t *cmd, env_variables_t env_variabs)
         program = build_bin_path(cmd->array[0], *env_variabs.env);
     else
         program = my_strdup(cmd->array[0]);
+    coulour_commands(cmd->array, &cmd->array);
     execve(program, (cmd->array), *env_variabs.env);
     if (stat(program, &buffer) == 0) {
         write_to_stderr(cmd->array[0]);

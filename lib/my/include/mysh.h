@@ -123,6 +123,9 @@ int handle_input(char **args, env_variables_t env_variab);
 char **tokenize_input(char **args);
 commands_t *create_node(char **cmd);
 commands_t *populate_cmds_linked_list(char **args_array);
+void handle_operator(parse_ctx_t *ctx);
+void set_redir_state(parse_ctx_t *ctx, char *symbol, char *target);
+void reset_redir_state(parse_ctx_t *ctx);
 
 // ---- Redirection / Operator analysis
 operators_t check_op(const char *redir);
@@ -156,10 +159,8 @@ void restore_fds(int tmp_in, int tmp_out, commands_t *commands);
 
 // ---- Operator handling functions
 void setup_pipes(commands_t *commands);
-void handle_and_if(commands_t *commands,
-    env_variables_t env_variab, int status);
-void handle_or_if(commands_t *commands,
-    env_variables_t env_variab, int status);
+void handle_and_if(commands_t *commands, env_variables_t env_var, int status);
+void handle_or_if(commands_t *commands, env_variables_t env_var, int status);
 void semi_coulmn(commands_t *commands, env_variables_t env_variab);
 
 // ---- Redirection handling functions

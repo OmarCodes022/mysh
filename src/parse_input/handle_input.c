@@ -20,9 +20,25 @@
 #include <string.h>
 
 
-//display_list(args_array);
-//display_cmd_list(commands);
-//return 0;
+/**
+ * @brief Handles a full cycle of command parsing and execution.
+ *
+ * This function is responsible for:
+ *  - Tokenizing the user input (`args`)
+ *  - Building a linked list of parsed commands
+ *  - Executing each command (one by one, handling pipes, redirections, etc.)
+ *  - Freeing the allocated memory after execution
+ *
+ * If parsing fails or input is invalid, early return is performed.
+ *
+ * @param args The raw input from the user (usually one full command line).
+ * @param env_variab The structure containing all environment-related variabs.
+ * @return int The exit status of the last executed command.
+ * DEBUG:
+ * display_list(args_array);
+ * display_cmd_list(commands);
+ * return 0;
+ */
 int handle_input(char **args, env_variables_t env_variab)
 {
     static int status;

@@ -22,6 +22,8 @@ SOURCES = src/main.c														\
 			src/parse_input/error_handling_input.c 							\
 			src/parse_input/split_input.c 									\
 			src/parse_input/linked_list/populate_cmds_linked_list.c 		\
+			src/parse_input/linked_list/linked_list.c 						\
+			src/parse_input/linked_list/redir_state.c 						\
 			src/parse_input/linked_list/find_operator.c 					\
 			src/parse_input/linked_list/find_redirtion.c 					\
 			src/parse_input/linked_list/print_linked_list.c 				\

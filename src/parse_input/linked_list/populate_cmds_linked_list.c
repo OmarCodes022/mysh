@@ -21,123 +21,38 @@
 #include <stdbool.h>
 
 
-commands_t *create_node(char **cmd)
-{
-    commands_t *node = malloc(sizeof(commands_t));
-
-    node->array = cmd;
-    node->operators = NONE;
-    node->input_redir = REDIR_NONE;
-    node->output_redir = REDIR_NONE;
-    node->input_file = NULL;
-    node->output_file = NULL;
-    node->next = NULL;
-    node->prev = NULL;
-    return node;
-}
-
-void add_to_list(commands_t **head, commands_t **curr, commands_t *new_node)
-{
-    if (!*head) {
-        *head = new_node;
-    } else {
-        (*curr)->next = new_node;
-        new_node->prev = *curr;
-    }
-    *curr = new_node;
-}
-
-char **extract_clean_cmd(char **args, int start, int end)
-{
-    char **cmd = malloc(sizeof(char *) * (end - start + 1));
-    int j = 0;
-
-    for (int i = start; i < end; i++) {
-        if (is_redirection(args[i]) || check_op(args[i]) != NONE) {
-            i++;
-            continue;
-        }
-        cmd[j] = my_strdup(args[i]);
-        j++;
-    }
-    cmd[j] = NULL;
-    return cmd;
-}
-
-static void push_cmd(parse_ctx_t *ctx, int end)
-{
-    char **cmd = extract_clean_cmd(ctx->args, ctx->start, end);
-    commands_t *node = create_node(cmd);
-
-    node->input_redir = ctx->redir_in;
-    node->output_redir = ctx->redir_out;
-    node->input_file = ctx->file_in ? my_strdup(ctx->file_in) : NULL;
-    node->output_file = ctx->file_out ? my_strdup(ctx->file_out) : NULL;
-    add_to_list(&ctx->head, &ctx->curr, node);
-}
-
-static void set_input_redir(parse_ctx_t *ctx, redirections_t type,
-    char *target)
-{
-    if (ctx->redir_in != REDIR_NONE) {
-        ctx->redir_in = REDIR_ERR;
-        return;
-    }
-    ctx->redir_in = type;
-    if (!target || check_op(target) != NONE)
-        return;
-    ctx->file_in = my_strdup(target);
-    ctx->index++;
-}
-
-static void set_output_redir(parse_ctx_t *ctx, redirections_t type,
-    char *target)
-{
-    if (ctx->redir_out != REDIR_NONE) {
-        ctx->redir_out = REDIR_ERR;
-        return;
-    }
-    ctx->redir_out = type;
-    if (!target || check_op(target) != NONE)
-        return;
-    ctx->file_out = my_strdup(target);
-    ctx->index++;
-}
-
-static void reset_redir_state(parse_ctx_t *ctx)
-{
-    ctx->redir_in = REDIR_NONE;
-    ctx->redir_out = REDIR_NONE;
-    if (ctx->file_in) {
-        free(ctx->file_in);
-        ctx->file_in = NULL;
-    }
-    if (ctx->file_out) {
-        free(ctx->file_out);
-        ctx->file_out = NULL;
-    }
-}
-
-static void handle_operator(parse_ctx_t *ctx)
-{
-    int end = (ctx->index > ctx->start) ? ctx->index : ctx->index + 1;
-
-    push_cmd(ctx, end);
-    ctx->curr->operators = check_op(ctx->args[ctx->index]);
-    reset_redir_state(ctx);
-    ctx->start = ctx->index + 1;
-}
-
-static void set_redir_state(parse_ctx_t *ctx, char *symbol, char *target)
-{
-    redirections_t type = check_redir(symbol);
-
-    if (type == REDIR_IN || type == REDIR_HERE_DOC || type == REDIR_IN_DUP)
-        set_input_redir(ctx, type, target);
-    else
-        set_output_redir(ctx, type, target);
-}
-
+/**
+ * @brief Parses the full command line into a structured list of commands.
+ *
+ * This function is the core of your shell parser. It takes a NULL-terminated
+ * array of strings (from `tokenize_input`) and breaks it down into:
+ *   - individual commands
+ *   - their redirections (input/output/heredocs, etc.)
+ *   - the logical operators between them (like `|`, `;`, `&&`, etc.)
+ *
+ * Each parsed command is stored as a node in a doubly linked list of
+ * `commands_t`, where each node contains:
+ *   - the command and its arguments
+ *   - any associated redirections
+ *   - the operator that connects it to the next command
+ *
+ * Parsing is handled with a context (`parse_ctx_t`) that keeps track of:
+ *   - the current parsing range (start and index)
+ *   - redirection states (input/output type and file)
+ *   - the list of command nodes (head and current/tail)
+ *
+ * As it iterates:
+ *   - If it sees a redirection, it records the type and its target.
+ *   - If it sees a logical operator or the end of input, it finalizes
+ *     the current command with `push_cmd`, resets the redirection state,
+ *     and prepares for the next.
+ *
+ * @param args A tokenized array of the user's input line.
+ *             Example: {"ls", "-l", ">", "file.txt", "|", "wc", "-l", NULL}
+ *
+ * @return Pointer to the head of the linked list of command nodes.
+ *
+ */
 commands_t *populate_cmds_linked_list(char **args)
 {
     parse_ctx_t ctx =
