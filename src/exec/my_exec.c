@@ -41,6 +41,14 @@ void clean_parent(commands_t *commands)
     free(commands->output_file);
 }
 
+/// Handles the execution logic for a single child process.
+/// Performs all pre-exec logic including:
+/// - Logical operator filtering (AND/OR)
+/// - Redirections (file + pipe)
+/// - Final command execution
+///
+/// This function is called after forking,
+/// and **only runs in the child process**.
 pid_t handle_child(commands_t *commands,
     env_variables_t env_variab, int status)
 {
@@ -57,6 +65,13 @@ pid_t handle_child(commands_t *commands,
     return child;
 }
 
+/// Entry point for executing a command node from the parsed list.
+/// Handles:
+/// - Builtins (immediate execution without fork)
+/// - Pipe and file redirection setup
+/// - Forking and delegating to child logic
+/// - Status tracking and propagation
+/// we only wait for the last child process(command(node))
 int my_exec(commands_t *commands, env_variables_t env_variab)
 {
     static int status;

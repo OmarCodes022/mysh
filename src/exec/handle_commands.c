@@ -57,6 +57,14 @@ void coulour_commands(char **args, char ***target)
     }
 }
 
+/// Attempts to execute the command stored in the `commands_t` struct.
+/// Handles building the full path (if needed), appending special flags
+/// (like colors for `ls`), and executing the binary via `execve`.
+///
+/// If execution fails, it handles:
+/// - Reporting meaningful errors (e.g. command not found or permission denied)
+/// - Cleaning all memory
+/// - Exiting the child process with error
 void handle_command(commands_t *cmd, env_variables_t env_variabs)
 {
     char *program;

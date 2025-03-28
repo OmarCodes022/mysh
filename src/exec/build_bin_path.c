@@ -20,6 +20,24 @@
 #include <string.h>
 #include <errno.h>
 
+/*
+** This file provides utilities to locate the full path of a command
+** (e.g., "ls", "echo") using the system's `PATH` environment variable.
+**
+** Function Roles:
+** ---------------
+** - Extract the PATH variable (`get_path_variable`)
+** - Search through directories in PATH (`find_executable_path`)
+** - Construct valid absolute command paths (`build_full_path`)
+** - Combine all logic to find executable (`search_in_path`)
+** - Final function to return full binary path (`build_bin_path`)
+**
+** Typical Use Case:
+** -----------------
+** These functions are used before executing external commands in the shell.
+** They ensure that a command like "ls" is resolved to "/bin/ls" or similar,
+** so that `execve()` can be called properly.
+*/
 
 static char *get_path_variable(char **env)
 {

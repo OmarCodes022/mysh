@@ -20,10 +20,15 @@
 #include <string.h>
 
 
+/// Static array listing all special shell operator strings
+/// used for detection and token splitting.
+/// IF u add for example `>>>` u need to add it in the beginning
 const char *special_operators[] = {
     "<<<", ">>|", ">>", "<<", "&&", "||", ">&", "<&", "|", ";", ">", "<", NULL
 };
 
+/// Checks if the given string starts with any special shell operator.
+/// Operators include: `|`, `||`, `&&`, `>`, `>>`, `>>|`, `<<`, `<`, `<<<`, etc
 const char *get_operator(const char *str)
 {
     for (int i = 0; special_operators[i]; i++) {
