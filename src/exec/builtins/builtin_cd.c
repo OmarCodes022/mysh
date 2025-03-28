@@ -43,29 +43,19 @@ char **build_setenv_args(const char *var_name, char *value)
     return args;
 }
 
-commands_t *creat_tmp_node(char **array)
-{
-    commands_t *new_node = malloc(sizeof(commands_t));
-
-    new_node->array = array;
-    new_node->prev = NULL;
-    new_node->next = NULL;
-    return new_node;
-}
-
 env_variables_t update_env_variables_struct(env_variables_t env_variab,
     char *old_pwd)
 {
     int temp;
     char *curr = getcwd(NULL, 0);
     char **args = build_setenv_args("PWD", curr);
-    commands_t *tmp = creat_tmp_node(args);
+    commands_t *tmp = create_node(args);
 
     free(curr);
     handle_builtins(tmp, env_variab, &temp);
     free_nodes_linked_list(tmp);
     args = build_setenv_args("OLDPWD", old_pwd);
-    tmp = creat_tmp_node(args);
+    tmp = create_node(args);
     handle_builtins(tmp, env_variab, &temp);
     free_nodes_linked_list(tmp);
     if (*env_variab.OLDPWD)

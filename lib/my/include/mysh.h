@@ -113,6 +113,7 @@ int handle_unsetenv(commands_t *commands, env_variables_t env_variab);
 int handle_builtins(commands_t *commands,
     env_variables_t env_variab, int *status);
 int handle_cd(commands_t *commands, env_variables_t env_variab);
+int handle_exit(commands_t *commands, env_variables_t env_variab, int status);
 
 /* ========================================================================= */
 /*                             📥 INPUT / PARSING                            */
@@ -120,6 +121,7 @@ int handle_cd(commands_t *commands, env_variables_t env_variab);
 
 int handle_input(char **args, env_variables_t env_variab);
 char **tokenize_input(char **args);
+commands_t *create_node(char **cmd);
 commands_t *populate_cmds_linked_list(char **args_array);
 
 // ---- Redirection / Operator analysis
@@ -140,6 +142,7 @@ void display_cmd_list(commands_t *head);
 
 int my_exec(commands_t *commands, env_variables_t env_variab);
 void handle_command(commands_t *cmd, env_variables_t env_variab);
+char *build_bin_path(char *command, char **env);
 int handle_segv(int status);
 void write_to_stderr(char *command);
 

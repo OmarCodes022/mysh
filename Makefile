@@ -11,11 +11,13 @@ LIB_DIR = lib/$(LIB_NAME)
 bin_name = mysh
 SOURCES = src/main.c														\
 			src/exec/my_exec.c												\
+			src/exec/build_bin_path.c 										\
 			src/exec/handle_commands.c 										\
 			src/exec/builtins/handle_builtins.c 							\
 			src/exec/builtins/builtin_cd.c 									\
 			src/exec/builtins/setenv.c 										\
 			src/exec/builtins/unsetenv.c 									\
+			src/exec/builtins/builtin_exit.c 								\
 			src/parse_input/handle_input.c 									\
 			src/parse_input/error_handling_input.c 							\
 			src/parse_input/split_input.c 									\

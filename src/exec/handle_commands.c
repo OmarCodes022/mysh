@@ -33,68 +33,6 @@ void write_to_stderr(char *command)
     write(2, ".\n", 2);
 }
 
-static char *get_path_variable(char **env)
-{
-    char *buff = parse_env("PATH", env);
-
-    return buff ? my_strdup(buff) : my_strdup("/bin/");
-}
-
-char *build_full_path(char *dir, char *command)
-{
-    char *full_path = malloc(my_strlen(dir) + my_strlen(command) + 2);
-
-    my_str_cpy_new(&full_path, dir);
-    my_str_cat_new(&full_path, "/");
-    my_str_cat_new(&full_path, command);
-    return full_path;
-}
-
-char *find_executable_path(char *paths, char *command)
-{
-    char *dir_path;
-    char *full_path;
-    char *token = strtok(paths, ":");
-    struct stat st;
-
-    while (token) {
-        dir_path = my_strdup(token);
-        full_path = build_full_path(token, command);
-        if (stat(full_path, &st) == 0) {
-            free(full_path);
-            return dir_path;
-        }
-        free(full_path);
-        free(dir_path);
-        token = strtok(NULL, ":");
-    }
-    return NULL;
-}
-
-char *search_in_path(char *command, char **env)
-{
-    char *dir_path;
-    char *paths = get_path_variable(env);
-
-    if (!paths)
-        return my_strdup("/bin");
-    dir_path = find_executable_path(paths, command);
-    free(paths);
-    return dir_path;
-}
-
-static char *build_bin_path(char *command, char **env)
-{
-    char *res = malloc(sizeof(char));
-    char *path = search_in_path(command, env);
-
-    my_str_cpy_new(&res, path);
-    my_str_cat_new(&res, "/");
-    my_str_cat_new(&res, command);
-    free(path);
-    return res;
-}
-
 void handle_command(commands_t *cmd, env_variables_t env_variabs)
 {
     char *program;
