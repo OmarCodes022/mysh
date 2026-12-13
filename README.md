@@ -6,7 +6,7 @@
 
 ![C](https://img.shields.io/badge/language-C-00599C?logo=c&logoColor=white)
 ![Build](https://img.shields.io/badge/build-make-427819?logo=gnu&logoColor=white)
-![Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)
+![Runtime deps](https://img.shields.io/badge/runtime%20deps-libc%20only-brightgreen)
 
 <img src="docs/demo.png" alt="mysh running pipes, redirections, && / || and builtins" width="900">
 
@@ -22,7 +22,7 @@
 - **Builtins**: `cd` (with `cd -` and bare `cd`), `setenv`, `unsetenv`, `exit <code>`.
 - **PATH lookup** for external programs, with a clear `Command not found.` error.
 - **Script friendly**: no prompt when stdin is not a terminal, and the exit status of the last command becomes the shell's own.
-- **Zero dependencies**: no readline, no parser generator, just a small custom C library in `lib/my`.
+- **No runtime dependencies**: no readline, no parser generator, just libc and a small custom C library in `lib/my`. Building needs the CSFML headers, because `lib/my` also carries the graphics helpers it was shared with.
 
 ## Quickstart
 
