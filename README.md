@@ -1,76 +1,61 @@
+<div align="center">
+
 # mysh
 
-**A Unix shell written from scratch in C: pipes, redirections, `&&` / `||`, and zero dependencies.**
+**A Unix shell hand-written in C. Pipes, redirections, `&&` / `||`, nothing but libc.**
 
-No readline, no parser generator. Every piece, from splitting the input line to forking and wiring file descriptors, is hand-written in C on top of a small custom library.
+![C](https://img.shields.io/badge/language-C-00599C?logo=c&logoColor=white)
+![Build](https://img.shields.io/badge/build-make-427819?logo=gnu&logoColor=white)
+![Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen)
 
-```sh
-$> ls /var/log | grep -c log > /tmp/count.txt ; cat /tmp/count.txt
-$> make 2>&1 || echo "build failed"
-$> cd /tmp && pwd
-$> cd -
-```
+<img src="docs/demo.png" alt="mysh running pipes, redirections, && / || and builtins" width="900">
 
-## Features
+<sub>A real session, captured from <code>./mysh</code> in a pseudo-terminal.</sub>
 
-- **Pipelines of any length**: `cmd1 | cmd2 | cmd3 | ...`, every stage runs in its own process connected by pipes.
-- **Redirections**: `>` (truncate), `>>` (append), `<` (input), placed anywhere in a command.
-- **Command lists**: `;` to chain commands, `&&` and `||` to run the next one only on success or failure.
-- **PATH resolution** for external programs, plus clear `Command not found.` errors.
-- **Builtins**: `cd` (with `cd -` and `cd` to home), `setenv`, `unsetenv`, `exit` with a status code.
-- **Exit status propagation**: the shell returns the status of the last command, so it works in scripts and CI.
-- **Interactive and piped modes**: shows a prompt in a terminal, stays silent when fed a script on stdin.
-- **Memory safe by design**: every node, buffer and child path is freed, including error paths (checked with Valgrind).
+</div>
 
-## How it works
+## Highlights
 
-```
-input line
-   |
-   v
-split_input      tokenizes the line, isolating operators (| ; && || > >> <)
-   |
-   v
-linked list      one node per command, holding its argv, its redirections
-of commands      and the operator that links it to the next node
-   |
-   v
-executor         resolves builtins or PATH binaries, sets up pipes and
-                 redirections, forks, and waits on the last process of
-                 each pipeline
-```
+- **Pipelines of any length**: `a | b | c | ...`, one process per stage.
+- **Redirections** `>`, `>>` and `<`, anywhere in a command.
+- **Command lists** with `;`, plus `&&` / `||` that react to the exit status.
+- **Builtins**: `cd` (with `cd -` and bare `cd`), `setenv`, `unsetenv`, `exit <code>`.
+- **PATH lookup** for external programs, with a clear `Command not found.` error.
+- **Script friendly**: no prompt when stdin is not a terminal, and the exit status of the last command becomes the shell's own.
+- **Zero dependencies**: no readline, no parser generator, just a small custom C library in `lib/my`.
 
-Parsing and validation are separate steps: the parser only builds the command list, and a second pass reports errors such as a missing redirection target or an ambiguous redirect before anything runs.
-
-## Build and run
-
-Requires `gcc` and `make` on Linux or macOS.
+## Quickstart
 
 ```sh
 make
 ./mysh
+printf 'echo hi | tr a-z A-Z\nexit 3\n' | ./mysh ; echo $?   # HI, then 3
 ```
 
-Run a script by piping it in:
+## How it works
 
-```sh
-printf 'echo hello | tr a-z A-Z\nexit 3\n' | ./mysh ; echo $?
+```mermaid
+flowchart LR
+    A[input line] --> B[split_input<br/>tokens and operators]
+    B --> C[command list<br/>argv + redirections + operator]
+    C --> D{validate}
+    D -- error --> E[report, run nothing]
+    D -- ok --> F[executor<br/>builtin or PATH binary]
+    F --> G[pipes, dup2, fork, wait]
 ```
 
-`make re` rebuilds from scratch, `make fclean` removes the binary and the library.
+Parsing and validation are separate passes: a missing redirection target or an ambiguous redirect is reported before anything is forked.
 
 ## Project layout
 
 ```
-src/
-  main.c                    read, parse, execute loop
-  parse_input/              tokenizer, input validation, command list builder
-  handle_streams/           pipes, operators and redirections
-  exec/                     PATH lookup, fork/exec, builtins
-lib/my/                     custom C library (strings, memory, numbers)
+src/main.c           prompt, read, parse, execute loop
+src/parse_input/     tokenizer, validation, command list builder
+src/handle_streams/  pipes, operators, redirections
+src/exec/            PATH lookup, fork/exec, builtins
+lib/my/              custom C library (strings, memory, numbers)
 ```
 
-## Limitations
+`make re` rebuilds from scratch, `make fclean` removes the binary and the library.
 
-- No quoting or variable expansion yet (`"..."`, `$VAR`).
-- No job control (`&`, `fg`, `bg`) and no globbing.
+**Not supported yet:** quoting, `$VAR` expansion, globbing and job control.
